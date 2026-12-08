@@ -1,6 +1,6 @@
-"use strict";
-
 sap.ui.define(["sap/ui/test/opaQunit", "./pages/MainPage"], function (opaTest, __MainPage) {
+  "use strict";
+
   function _interopRequireDefault(obj) {
     return obj && obj.__esModule && typeof obj.default !== "undefined" ? obj.default : obj;
   }
@@ -49,3 +49,4 @@ sap.ui.define(["sap/ui/test/opaQunit", "./pages/MainPage"], function (opaTest, _
     onTheMainPage.iTeardownMyApp();
   });
 });
+//# sourceMappingURL=HelloJourney-dbg.js.map

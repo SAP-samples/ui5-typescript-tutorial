@@ -1,6 +1,6 @@
-"use strict";
-
 sap.ui.define(["com/myorg/myapp/control/WindDirection"], function (__WindDirection) {
+  "use strict";
+
   function _interopRequireDefault(obj) {
     return obj && obj.__esModule && typeof obj.default !== "undefined" ? obj.default : obj;
   }
@@ -36,3 +36,4 @@ sap.ui.define(["com/myorg/myapp/control/WindDirection"], function (__WindDirecti
     oWindDirection.placeAt("uiArea1");
   });
 });
+//# sourceMappingURL=WindDirection.qunit-dbg.js.map

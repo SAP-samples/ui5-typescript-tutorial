@@ -1,9 +1,9 @@
-"use strict";
-
 sap.ui.define(["sap/ui/core/Control"], function (Control) {
+  "use strict";
+
   /**
-  * @name com.myorg.myapp.control.WindDirection
-  */
+   * @namespace com.myorg.myapp.control
+   */
   const WindDirection = Control.extend("com.myorg.myapp.control.WindDirection", {
     renderer: {
       apiVersion: 2,
@@ -24,7 +24,7 @@ sap.ui.define(["sap/ui/core/Control"], function (Control) {
     metadata: {
       properties: {
         /**
-         * The direction in degrees FROM which the wind blows (this is the internationally common definition). Value 0 means: wind blows from North to South.
+         * The direction in degrees FROM which the wind blows (this is the internationally common definition). Value 0 means: wind blows from North to South. 
          */
         "direction": "float"
       }
@@ -35,3 +35,4 @@ sap.ui.define(["sap/ui/core/Control"], function (Control) {
   });
   return WindDirection;
 });
+//# sourceMappingURL=WindDirection-dbg.js.map

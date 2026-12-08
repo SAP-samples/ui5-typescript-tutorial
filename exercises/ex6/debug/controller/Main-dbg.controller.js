@@ -1,6 +1,6 @@
-"use strict";
+sap.ui.define(["./BaseController", "sap/ui/model/json/JSONModel", "com/myorg/myapp/thirdparty/nominatim-client", "sap/m/MessageBox"], function (__BaseController, JSONModel, Nominatim, MessageBox) {
+  "use strict";
 
-sap.ui.define(["./BaseController", "sap/ui/model/json/JSONModel", "nominatim-client", "sap/m/MessageBox"], function (__BaseController, JSONModel, Nominatim, MessageBox) {
   function _interopRequireDefault(obj) {
     return obj && obj.__esModule && typeof obj.default !== "undefined" ? obj.default : obj;
   }
@@ -16,7 +16,7 @@ sap.ui.define(["./BaseController", "sap/ui/model/json/JSONModel", "nominatim-cli
 
       /*
       // ALTERNATIVE to declarative event handler attaching in XMLView
-      const input = this.byId("locationInput");
+      const input = this.byId("location");
       if (input.isA<Input>("sap.m.Input")) { // type guard (unfortunately the control class needs to be given twice)
       	input.attachChange(function(evt) { // now TS knows input is an Input
       		const location = evt.getParameter("value"); // type safety even for string-based access
@@ -24,10 +24,7 @@ sap.ui.define(["./BaseController", "sap/ui/model/json/JSONModel", "nominatim-cli
       }
       */
     },
-    loadWeatherData: async function _loadWeatherData() {
-      let lat = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : "49.31";
-      let lon = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : "8.64";
-      let placeName = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : "Walldorf";
+    loadWeatherData: async function _loadWeatherData(lat = "49.31", lon = "8.64", placeName = "Walldorf") {
       // default coordinates: Walldorf
       const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
       const jsonData = await response.json();
@@ -59,3 +56,4 @@ sap.ui.define(["./BaseController", "sap/ui/model/json/JSONModel", "nominatim-cli
   });
   return Main;
 });
+//# sourceMappingURL=Main-dbg.controller.js.map
