@@ -4,7 +4,7 @@ metadata:
 type: application
 framework:
   name: OpenUI5
-  version: "1.142.0"
+  version: "1.148.11"
   libraries:
     - name: sap.m
     - name: sap.ui.core
@@ -24,5 +24,7 @@ server:
       afterMiddleware: compression
     - name: ui5-tooling-transpile-middleware
       afterMiddleware: compression
+      configuration:
+        generateTsInterfacesJsDoc: verbose
     - name: ui5-middleware-livereload
       afterMiddleware: compression

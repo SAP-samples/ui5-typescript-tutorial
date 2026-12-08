@@ -17,11 +17,13 @@ Now Yeoman will ask you several questions necessary to create your application. 
 ```sh
 ? Enter your application id (namespace)? com.myorg.myapp
 ? Which framework do you want to use? OpenUI5
-? Which framework version do you want to use? 1.142.0
+? Which framework version do you want to use? <highest available version>
 ? Who is the author of the application? <Your Name>
 ? Would you like to create a new directory for the application? Yes
 ? Would you like to initialize a local git repository for the application? Yes
 ```
+
+The sample sources of this tutorial use the UI5 version 1.148.11, which is an older long-term maintenance version. Using the highest available version as proposed by the generator is fine, though: the tutorial works the same way.
 
 After answering all questions, Yeoman runs `npm install` in the application directory. This can take a while.
 
@@ -63,6 +65,8 @@ project-root
 
 Because `index.html` references the UI5 framework via relative local URL, which is served by the UI5 development server (i.e. many single files are loaded, which affects performance), you can use `index-cdn.html` for pure application development. This file loads UI5 from the global content delivery network.
 
+The generator writes the exact UI5 version into the CDN URL in `webapp/index-cdn.html`. The sample sources of this tutorial use a *patch-level independent* URL instead (`https://sdk.openui5.org/1.148/resources/sap-ui-core.js`), which always delivers the latest patch of UI5 1.148. Such URLs are only available for long-term maintenance versions.
+
 > :tada: **NEW**: The TypeScript transpilation now happens on-the-fly within the UI5 development server (done by the [`ui5-tooling-transpile-middleware`](https://www.npmjs.com/package/ui5-tooling-transpile), which is configured in `ui5.yaml`), hence the applications sources can be maintained directly in the `webapp` folder despite the need to transform them before being served to the browser. This middleware not only transpiles TypeScript to JavaScript, but also modern JavaScript syntax using ES6 classes and modules to the respective UI5 APIs needed by the UI5 runtime (`SomeClass.extend(...)` to define classes and `sap.ui.define(...)`/`sap.ui.require(...)` to load dependencies). This transformation is done by the [`babel-plugin-transform-modules-ui5`](https://github.com/ui5-community/babel-plugin-transform-modules-ui5) package. `ui5-tooling-transpile` has been provided in the second half of 2022.
 
 > :tada: **NEW**: The template now also contains the setup for unit tests (QUnit) and integration tests (OPA) (since June 2023).
@@ -99,7 +103,7 @@ npm run karma
 
 This will open a browser window and you can actually see what the OPA test is doing. For centrally-running integration tests, the `karma-ci` script is suited better as it runs a headless browser (no user interface). To additionally measure code coverage, you can run `npm run karma-ci-cov`. The coverage results are collected in the newly created `coverage` folder. In its `report-html` subfolder there is a nicely presented HTML report (you can e.g. just drag&drop the `index.html` file from there to your browser).
 
-In addition to the tests, linting for the TypeScript code is set up - configured in `.eslintrc.js`. You can execute it with:
+In addition to the tests, linting for the TypeScript code is set up with [ESLint](https://eslint.org/) and [typescript-eslint](https://typescript-eslint.io/) - configured in `eslint.config.mjs`. You can execute it with:
 
 ```sh
 npm run lint

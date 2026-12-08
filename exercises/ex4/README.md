@@ -3,7 +3,7 @@
 In this exercise, you will resolve the given location name to geographic coordinates and load weather data for those coordinates.
 Doing so, you will learn how to use front-end NPM packages in a typed manner directly from `node_modules`, thanks to the `ui5-tooling-modules` extension for the UI5 tooling. It gives you the following benefits:
 
-* Configuration-free consumption of project dependencies (e.g. not more than `npm i nominatim-client`)
+* Often configuration-free consumption of project dependencies (e.g. not more than `npm i nominatim-client`) - libraries written for Node.js may need small adjustments, as shown below
 * Importing the dependency in the code with the NPM package name (e.g. `import * as Nominatim from "nominatim-client";`)
 * Transpiling of arbitrary module formats into UI5 AMD-like modules
 
@@ -50,23 +50,63 @@ The option `addToNamespace` of the `ui5-tooling-modules-task` ensures that the u
 
 After this step, the `ui5.yaml` should look like this: [`ui5.yaml`](com.myorg.myapp/ui5.yaml).
 
+`ui5-tooling-modules` caches information about the bundled NPM packages in a `.ui5-tooling-modules` folder in the project root. As this folder is generated, it should not be committed to version control. So add the following lines to the `.gitignore` file in the project root:
+
+```gitignore
+# ui5-tooling-modules cache
+.ui5-tooling-modules/
+```
+
 Now we are able to consume front-end NPM packages directly from `node_modules` after they have been added as project dependencies.
 
 > :tada: **NEW**: previously, there was more configuration required for `ui5-tooling-modules`; this has been simplified in the first half of 2023.
 
 ## Exercise 4.2 - Adding/Testing the NPM package `nominatim_client`
 
-1. A free resolution of place names to coordinates is offered by the "Nominatim" service of [OpenStreetMap (OSM)](http://openstreetmap.org/). One of the JavaScript clients for this service is the [nominatim-client](https://www.npmjs.com/package/nominatim-client). So now install this NPM package as dev dependency. Normally dev dependencies are those only needed at development time - they are not bundled with the application. In this case, however, the bundling is done by the `ui5-tooling-modules`, so having such third-party libraries as dev dependency is sufficient.
+1. A free resolution of place names to coordinates is offered by the "Nominatim" service of [OpenStreetMap (OSM)](http://openstreetmap.org/). One of the JavaScript clients for this service is the [nominatim-client](https://www.npmjs.com/package/nominatim-client). So now install this NPM package as (runtime) dependency. Make sure to *not* install it as dev dependency: `ui5-tooling-modules` only bundles packages listed in the `dependencies` section of `package.json` into the built application, as dev dependencies are by definition only needed at development time.
 
 	```sh
-	npm install nominatim-client --save-dev
+	npm install nominatim-client
 	```
 
-	Now you can verify whether the custom middleware works fine or not by running the development server with `npm start` (re-start it, if it was already running before the above changes!) and trying to open the nominatim-client file from [http://localhost:8080/resources/nominatim-client.js](http://localhost:8080/resources/nominatim-client.js). You should see the code of the library, nicely wrapped in a `sap.ui.define(...)` statement for a UI5-compatible module definition.
+2. Before using the library, one more preparation step is needed to make `nominatim-client` work reliably in the browser.
+
+	> :information_source: **Note:** This step was added in the 12/2026 update of the tutorial. When the tutorial was originally created, the problem described here did not exist yet: the Nominatim service could be called the way the library does it without any issues.
+
+	`nominatim-client` is actually written for Node.js: it uses the Node.js built-in module `https` to send its requests. Browsers do not have such built-in modules, so `ui5-tooling-modules` replaces them with browser-compatible implementations (so-called *polyfills*) when bundling the library. The default polyfill for `https`, however, is the same as the one for `http` and does not enforce the `https:` protocol - it simply uses the protocol of the current page. As the app runs on `http://localhost:8080` during development, the library ends up calling `http://nominatim.openstreetmap.org`. Nowadays the Nominatim service answers such requests with a redirect to `https://`, which the browser blocks for security reasons (the redirect response lacks the required [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) header). As a result, searching for a location would fail.
+
+	Fortunately, `ui5-tooling-modules` allows overriding the polyfill for any Node.js built-in module: a file `_polyfill-overrides_/<module name>.js` in the project root is used instead of the default polyfill. So create a new directory `_polyfill-overrides_` in the project root (next to `package.json`, *not* inside `webapp`) and in there a file `https.js` with the following content, which reuses the `http` polyfill, but always uses the `https:` protocol:
+
+	```js
+	// Browser replacement for the Node.js "https" module, used by ui5-tooling-modules when bundling.
+	// The default replacement treats "https" like "http" and requests the page's protocol,
+	// so on http://localhost the request would go to http:// - this override enforces https:.
+	import http from "http";
+
+	export function request(options, callback) {
+		return http.request(Object.assign({ protocol: "https:" }, options), callback);
+	}
+
+	export function get(options, callback) {
+		const req = request(options, callback);
+		req.end();
+		return req;
+	}
+
+	export default Object.assign({}, http, { request, get });
+	```
+
+	> :bulb: This is a good example of the limits mentioned at the beginning of this exercise: libraries written for Node.js may work in the browser thanks to polyfills, but sometimes need a little help.
+
+	As the polyfills are applied when the library is bundled, create this file *before* the library is loaded for the first time.
+
+	> :warning: If you have already loaded the library through the development server before creating this file, stop the development server and delete the `.ui5-tooling-modules` cache folder in the project root. Otherwise the development server keeps serving the library bundled with the default polyfill.
+
+	Now you can verify whether the custom middleware works fine or not by running the development server with `npm start` (re-start it, if it was already running before the above changes!) and trying to open the nominatim-client file from [http://localhost:8080/resources/nominatim-client.js](http://localhost:8080/resources/nominatim-client.js). You should see a tiny UI5 module definition (`sap.ui.define(...)`) which forwards to `com/myorg/myapp/thirdparty/nominatim-client` - because of the `addToNamespace` option the actual library is provided inside the application namespace. Opening [http://localhost:8080/thirdparty/nominatim-client.js](http://localhost:8080/thirdparty/nominatim-client.js) shows the code of the library, nicely wrapped in a `sap.ui.define(...)` statement for a UI5-compatible module definition.
 
 	> Actually, the "Open Meteo" weather service would also allow sending a place name instead of coordinates, but we want to show how to use other libraries.
 
-2. While this works well when loading UI5 from localhost, it will fail when loading UI5 from `https://sdk.openui5.org/1.142.0/resources/sap-ui-core.js` in `index-cdn.html`: as always, UI5 resolves modules by default relatively to UI5 itself, so it tries to load Nominatim from `https://sdk.openui5.org/1.142.0/resources/nominatim-client.js`, which of course does not exist.
+3. While this works well when loading UI5 from localhost, it will fail when loading UI5 from the CDN in `index-cdn.html` (e.g. from `https://sdk.openui5.org/1.148/resources/sap-ui-core.js` in the sample sources): as always, UI5 resolves modules by default relatively to UI5 itself, so it tries to load Nominatim from the CDN as well (e.g. `https://sdk.openui5.org/1.148/resources/nominatim-client.js`), which of course does not exist.
 
 	Therefore, in `webapp/index-cdn.html`, in addition to the application resourceRoots, add the following setting: `"nominatim-client": "resources/nominatim-client"`. As result this section should look as follows:
 
@@ -100,7 +140,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 	Other libraries might come without type definitions included, but often they are provided via Microsoft's [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped) in the NPM namespace `@types`. In those cases you usually do something like `npm install @types/LIBRARYNAME --save-dev` to get the type definitions (in addition to installing the library itself). 
 
 	> :warning: **Remark:**
-	> To make TypeScript look for type definitions also in node modules (`nominatim-client` is such a module coming with its type definitions), `"moduleResolution": "node"` must be set in `tsconfig.json`. This setting is already present in the app template, so you don't need to do it for this tutorial, but keep it in mind.<br>In some cases it also may be required to modify the `"types"` setting or add a `"typeRoots"` setting in `tsconfig.json`.
+	> To make TypeScript look for type definitions also in node modules (`nominatim-client` is such a module coming with its type definitions), a suitable `"moduleResolution"` like `"bundler"` must be set in `tsconfig.json`. This setting is already present in the app template, so you don't need to do it for this tutorial, but keep it in mind.<br>In some cases it also may be required to modify the `"types"` setting or add a `"typeRoots"` setting in `tsconfig.json`.
 
 2. Now complete the usage of the `nominatim-client` by implementing the `locationChange` method like this:
 
