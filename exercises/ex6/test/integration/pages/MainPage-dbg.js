@@ -1,6 +1,6 @@
-"use strict";
-
 sap.ui.define(["sap/ui/test/Opa5", "sap/ui/test/actions/EnterText"], function (Opa5, EnterText) {
+  "use strict";
+
   const viewName = "com.myorg.myapp.view.Main";
   class MainPage extends Opa5 {
     // Actions
@@ -32,3 +32,4 @@ sap.ui.define(["sap/ui/test/Opa5", "sap/ui/test/actions/EnterText"], function (O
   }
   return MainPage;
 });
+//# sourceMappingURL=MainPage-dbg.js.map

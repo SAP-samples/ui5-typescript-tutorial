@@ -1,2 +1,210 @@
-var addSorting=function(){"use strict";var e,t={index:0,desc:false};function n(){return document.querySelector(".coverage-summary")}function r(){return n().querySelector("thead tr")}function o(){return n().querySelector("tbody")}function a(e){return r().querySelectorAll("th")[e]}function l(){const e=document.getElementById("fileSearch").value;const t=document.getElementsByTagName("tbody")[0].children;for(let n=0;n<t.length;n++){const r=t[n];if(r.textContent.toLowerCase().includes(e.toLowerCase())){r.style.display=""}else{r.style.display="none"}}}function c(){var e=document.getElementById("filterTemplate");var t=e.content.cloneNode(true);t.getElementById("fileSearch").oninput=l;e.parentElement.appendChild(t)}function u(){var e=r().querySelectorAll("th"),t,n=[],o,a;for(a=0;a<e.length;a+=1){t=e[a];o={key:t.getAttribute("data-col"),sortable:!t.getAttribute("data-nosort"),type:t.getAttribute("data-type")||"string"};n.push(o);if(o.sortable){o.defaultDescSort=o.type==="number";t.innerHTML=t.innerHTML+'<span class="sorter"></span>'}}return n}function d(t){var n=t.querySelectorAll("td"),r,o,a={},l,c;for(l=0;l<n.length;l+=1){r=n[l];o=e[l];c=r.getAttribute("data-value");if(o.type==="number"){c=Number(c)}a[o.key]=c}return a}function i(){var e=o().querySelectorAll("tr"),t;for(t=0;t<e.length;t+=1){e[t].data=d(e[t])}}function s(t,n){var r=e[t].key,o=function(e,t){e=e.data[r];t=t.data[r];return e<t?-1:e>t?1:0},a=o,l=document.querySelector(".coverage-summary tbody"),c=l.querySelectorAll("tr"),u=[],d;if(n){a=function(e,t){return-1*o(e,t)}}for(d=0;d<c.length;d+=1){u.push(c[d]);l.removeChild(c[d])}u.sort(a);for(d=0;d<u.length;d+=1){l.appendChild(u[d])}}function f(){var e=a(t.index),n=e.className;n=n.replace(/ sorted$/,"").replace(/ sorted-desc$/,"");e.className=n}function y(){a(t.index).className+=t.desc?" sorted-desc":" sorted"}function m(){var n,r,o=function n(r){var o=e[r];return function(){var e=o.defaultDescSort;if(t.index===r){e=!t.desc}s(r,e);f();t.index=r;t.desc=e;y()}};for(n=0;n<e.length;n+=1){if(e[n].sortable){r=a(n).querySelector(".sorter").parentElement;if(r.addEventListener){r.addEventListener("click",o(n))}else{r.attachEvent("onclick",o(n))}}}}return function(){if(!n()){return}e=u();i();c();y();m()}}();window.addEventListener("load",addSorting);
-//# sourceMappingURL=sorter.js.map
+/* eslint-disable */
+var addSorting = (function() {
+    'use strict';
+    var cols,
+        currentSort = {
+            index: 0,
+            desc: false
+        };
+
+    // returns the summary table element
+    function getTable() {
+        return document.querySelector('.coverage-summary');
+    }
+    // returns the thead element of the summary table
+    function getTableHeader() {
+        return getTable().querySelector('thead tr');
+    }
+    // returns the tbody element of the summary table
+    function getTableBody() {
+        return getTable().querySelector('tbody');
+    }
+    // returns the th element for nth column
+    function getNthColumn(n) {
+        return getTableHeader().querySelectorAll('th')[n];
+    }
+
+    function onFilterInput() {
+        const searchValue = document.getElementById('fileSearch').value;
+        const rows = document.getElementsByTagName('tbody')[0].children;
+
+        // Try to create a RegExp from the searchValue. If it fails (invalid regex),
+        // it will be treated as a plain text search
+        let searchRegex;
+        try {
+            searchRegex = new RegExp(searchValue, 'i'); // 'i' for case-insensitive
+        } catch (error) {
+            searchRegex = null;
+        }
+
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            let isMatch = false;
+
+            if (searchRegex) {
+                // If a valid regex was created, use it for matching
+                isMatch = searchRegex.test(row.textContent);
+            } else {
+                // Otherwise, fall back to the original plain text search
+                isMatch = row.textContent
+                    .toLowerCase()
+                    .includes(searchValue.toLowerCase());
+            }
+
+            row.style.display = isMatch ? '' : 'none';
+        }
+    }
+
+    // loads the search box
+    function addSearchBox() {
+        var template = document.getElementById('filterTemplate');
+        var templateClone = template.content.cloneNode(true);
+        templateClone.getElementById('fileSearch').oninput = onFilterInput;
+        template.parentElement.appendChild(templateClone);
+    }
+
+    // loads all columns
+    function loadColumns() {
+        var colNodes = getTableHeader().querySelectorAll('th'),
+            colNode,
+            cols = [],
+            col,
+            i;
+
+        for (i = 0; i < colNodes.length; i += 1) {
+            colNode = colNodes[i];
+            col = {
+                key: colNode.getAttribute('data-col'),
+                sortable: !colNode.getAttribute('data-nosort'),
+                type: colNode.getAttribute('data-type') || 'string'
+            };
+            cols.push(col);
+            if (col.sortable) {
+                col.defaultDescSort = col.type === 'number';
+                colNode.innerHTML =
+                    colNode.innerHTML + '<span class="sorter"></span>';
+            }
+        }
+        return cols;
+    }
+    // attaches a data attribute to every tr element with an object
+    // of data values keyed by column name
+    function loadRowData(tableRow) {
+        var tableCols = tableRow.querySelectorAll('td'),
+            colNode,
+            col,
+            data = {},
+            i,
+            val;
+        for (i = 0; i < tableCols.length; i += 1) {
+            colNode = tableCols[i];
+            col = cols[i];
+            val = colNode.getAttribute('data-value');
+            if (col.type === 'number') {
+                val = Number(val);
+            }
+            data[col.key] = val;
+        }
+        return data;
+    }
+    // loads all row data
+    function loadData() {
+        var rows = getTableBody().querySelectorAll('tr'),
+            i;
+
+        for (i = 0; i < rows.length; i += 1) {
+            rows[i].data = loadRowData(rows[i]);
+        }
+    }
+    // sorts the table using the data for the ith column
+    function sortByIndex(index, desc) {
+        var key = cols[index].key,
+            sorter = function(a, b) {
+                a = a.data[key];
+                b = b.data[key];
+                return a < b ? -1 : a > b ? 1 : 0;
+            },
+            finalSorter = sorter,
+            tableBody = document.querySelector('.coverage-summary tbody'),
+            rowNodes = tableBody.querySelectorAll('tr'),
+            rows = [],
+            i;
+
+        if (desc) {
+            finalSorter = function(a, b) {
+                return -1 * sorter(a, b);
+            };
+        }
+
+        for (i = 0; i < rowNodes.length; i += 1) {
+            rows.push(rowNodes[i]);
+            tableBody.removeChild(rowNodes[i]);
+        }
+
+        rows.sort(finalSorter);
+
+        for (i = 0; i < rows.length; i += 1) {
+            tableBody.appendChild(rows[i]);
+        }
+    }
+    // removes sort indicators for current column being sorted
+    function removeSortIndicators() {
+        var col = getNthColumn(currentSort.index),
+            cls = col.className;
+
+        cls = cls.replace(/ sorted$/, '').replace(/ sorted-desc$/, '');
+        col.className = cls;
+    }
+    // adds sort indicators for current column being sorted
+    function addSortIndicators() {
+        getNthColumn(currentSort.index).className += currentSort.desc
+            ? ' sorted-desc'
+            : ' sorted';
+    }
+    // adds event listeners for all sorter widgets
+    function enableUI() {
+        var i,
+            el,
+            ithSorter = function ithSorter(i) {
+                var col = cols[i];
+
+                return function() {
+                    var desc = col.defaultDescSort;
+
+                    if (currentSort.index === i) {
+                        desc = !currentSort.desc;
+                    }
+                    sortByIndex(i, desc);
+                    removeSortIndicators();
+                    currentSort.index = i;
+                    currentSort.desc = desc;
+                    addSortIndicators();
+                };
+            };
+        for (i = 0; i < cols.length; i += 1) {
+            if (cols[i].sortable) {
+                // add the click event handler on the th so users
+                // dont have to click on those tiny arrows
+                el = getNthColumn(i).querySelector('.sorter').parentElement;
+                if (el.addEventListener) {
+                    el.addEventListener('click', ithSorter(i));
+                } else {
+                    el.attachEvent('onclick', ithSorter(i));
+                }
+            }
+        }
+    }
+    // adds sorting functionality to the UI
+    return function() {
+        if (!getTable()) {
+            return;
+        }
+        cols = loadColumns();
+        loadData();
+        addSearchBox();
+        addSortIndicators();
+        enableUI();
+    };
+})();
+
+window.addEventListener('load', addSorting);

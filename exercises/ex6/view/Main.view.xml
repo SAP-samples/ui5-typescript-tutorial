@@ -19,10 +19,10 @@
 
 				<Label text="Temperature" />
 				<Text text="{/current_weather/temperature} °C" />
-
+				
 				<Label text="Wind Speed" />
 				<Text text="{/current_weather/windspeed} km/h" />
-
+				
 				<Label text="Wind Direction" />
 				<Text text="{/current_weather/winddirection} °" />
 

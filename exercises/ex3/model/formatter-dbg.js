@@ -1,10 +1,11 @@
-"use strict";
-
 sap.ui.define([], function () {
+  "use strict";
+
   var __exports = {
     formatValue: value => {
-      return value === null || value === void 0 ? void 0 : value.toUpperCase();
+      return value?.toUpperCase();
     }
   };
   return __exports;
 });
+//# sourceMappingURL=formatter-dbg.js.map

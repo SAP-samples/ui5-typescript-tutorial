@@ -1,6 +1,6 @@
-"use strict";
-
 sap.ui.define(["sap/m/MessageBox", "./BaseController"], function (MessageBox, __BaseController) {
+  "use strict";
+
   function _interopRequireDefault(obj) {
     return obj && obj.__esModule && typeof obj.default !== "undefined" ? obj.default : obj;
   }
@@ -15,3 +15,4 @@ sap.ui.define(["sap/m/MessageBox", "./BaseController"], function (MessageBox, __
   });
   return Main;
 });
+//# sourceMappingURL=Main-dbg.controller.js.map

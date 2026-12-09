@@ -1,0 +1,1 @@
+{"version":3,"file":"unitTests.qunit-dbg.js","names":[],"sourceRoot":"./","sources":["unitTests.qunit.ts"],"sourcesContent":["import \"./controller/Main.qunit\";\nimport \"./control/WindDirection.qunit\";\n"],"mappings":"","ignoreList":[]}
