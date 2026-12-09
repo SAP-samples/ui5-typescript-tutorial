@@ -103,34 +103,44 @@ To use this tool:
 	npm install @ui5/ts-interface-generator --save-dev
 	```
 
-2.  Once the command has completed, enter the following command:
+2.  Once the command has completed, restart the development server (stop it and run `npm start` again).
 
-	```sh
-	npx @ui5/ts-interface-generator --watch
-	```
+	That's all! You don't need to run the interface generator yourself: the [`ui5-tooling-transpile`](https://www.npmjs.com/package/ui5-tooling-transpile) middleware, which already transpiles the TypeScript code on-the-fly, detects that `@ui5/ts-interface-generator` is now a dependency of the project and runs it automatically in the background while the development server is running. Whenever you change a control, the interface definitions are updated.
 
-	This starts the interface generator tool in "watch" mode and creates the required interface definition (after a short startup delay during which all existing types in the project and in UI5 are scanned).
+	> :tada: **NEW**: The automatic generation of the interfaces by the development server is available since version 3.1.0 of `ui5-tooling-transpile` (August 2023), shortly after this tutorial was originally created. Previously, the interface generator had to be started manually in a separate terminal (`npx @ui5/ts-interface-generator --watch`), which is still possible, e.g. when you are not running the development server.
 
-	You can inspect the generated file [`webapp/control/WindDirection.gen.d.ts`](com.myorg.myapp/webapp/control/WindDirection.gen.d.ts) next to the control implementation. It defines an interface with the same name as the control class and declares the same module name. This causes [TypeScript to merge the definitions](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) and to assume that the interface methods also exist in the class. 
+	After a short startup delay (during which all existing types in the project and in UI5 are scanned), you can inspect the generated file [`webapp/control/WindDirection.gen.d.ts`](com.myorg.myapp/webapp/control/WindDirection.gen.d.ts) next to the control implementation. It defines an interface with the same name as the control class and declares the same module name. This causes [TypeScript to merge the definitions](https://www.typescriptlang.org/docs/handbook/declaration-merging.html) and to assume that the interface methods also exist in the class. 
 
 	As a result, the TypeScript error message is gone and code completion is also available for all control API methods.
 
-	You can now stop the interface generator again, as no further control API changes will be done in this tutorial. For continuous control development with frequent API changes, you would likely add a "watch" script to package.json for starting this generator.
+	> :information_source: **Optional:** By default, the generated methods only get the JSDoc written for the control API (like the description of the `direction` property). To additionally get the generic documentation for each method (like *Gets current value of property "direction"* or the description of parameters and return values), you can configure the amount of generated JSDoc for the `ui5-tooling-transpile-middleware` in `ui5.yaml`. The sample solution of this exercise uses this configuration:
+	>
+	> ```yaml
+	>     - name: ui5-tooling-transpile-middleware
+	>       afterMiddleware: compression
+	>       configuration:
+	>         generateTsInterfacesJsDoc: verbose
+	> ```
 
-3.  To complete the setup of the generated interface, follow the instructions found in the console output of the interface generator. It says:
+3.  To complete the setup of the generated interface, the control class needs to declare its constructors, in order to make TypeScript aware of the possible constructor settings. The interface generator cannot do this on its own, as it does not touch your source files. So add the following block into the `WindDirection` class body in the file `webapp/control/WindDirection.ts`:
 
-	```
-	NOTE:
-	Class WindDirection in file .../com.myorg.myapp/webapp/control/WindDirection.ts needs to contain the following constructors, in order to make TypeScript aware of the possible constructor settings. Please copy&paste the block manually, as the ts-interface-generator will not touch your source files:
-	===== BEGIN =====
+	```ts
 	// The following three lines were generated and should remain as-is to make TypeScript aware of the constructor signatures
 	constructor(idOrSettings?: string | $WindDirectionSettings);
 	constructor(id?: string, settings?: $WindDirectionSettings);
 	constructor(id?: string, settings?: $WindDirectionSettings) { super(id, settings); }
-	===== END =====
 	```
 
-	So add the block *between* the BEGIN and END line into the `WindDirection` class body in the file `webapp/control/WindDirection.ts`.
+	The `$WindDirectionSettings` type used here is defined in the generated file. When running the interface generator manually, it prints exactly this block for every control class which is missing it.
+
+	> :information_source: When the interface generator runs inside the development server, it only reports errors by default, so this hint does not appear in the console. To see it (and the other messages of the interface generator), you can enable the `debug` option of the `ui5-tooling-transpile-middleware` in `ui5.yaml`:
+	>
+	> ```yaml
+	>     - name: ui5-tooling-transpile-middleware
+	>       afterMiddleware: compression
+	>       configuration:
+	>         debug: true
+	> ```
 
 	This provides the constructors and the structure of the constructor settings object. As result, the constructor signatures with and without control ID are available. Furthermore, TypeScript checks the settings you give in the constructor and suggests the available ones, like the `direction` property.
 

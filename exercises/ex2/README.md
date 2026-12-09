@@ -162,8 +162,8 @@ After completing this step, a model for storing weather data will be created. Th
 								@typescript-eslint/no-floating-promises
 	16:9  error    Unsafe assignment of an `any` value
 								@typescript-eslint/no-unsafe-assignment
-	17:3  error    Unsafe call of an `any` typed value
-								@typescript-eslint/no-unsafe-call
+	17:42 error    Unsafe argument of type `any` assigned to a parameter of type `object`
+								@typescript-eslint/no-unsafe-argument
 	```											  
 
 	To fix the first two, remove the very first line in the file importing the unused MessageBox and write the operator `void` in front of `this.loadWeatherData()`. This (rarely used) JavaScript operator indicates that it is ok that this asynchronous method returns later, long after the `onInit()` method has been processed and left:

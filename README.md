@@ -2,7 +2,7 @@
 
 [![REUSE status](https://api.reuse.software/badge/github.com/SAP-samples/ui5-typescript-tutorial)](https://api.reuse.software/info/github.com/SAP-samples/ui5-typescript-tutorial)
 
-Updated 2023 tutorial for writing UI5 apps in TypeScript. A 100-minute video walkthrough of this tutorial can be found on [YouTube](https://www.youtube.com/watch?v=CRKNIiXZN6U).
+Updated 2023 tutorial for writing UI5 apps in TypeScript, with the tooling updated 12/2026. A 100-minute video walkthrough of this tutorial (recorded in 2023, so some tool versions and outputs differ) can be found on [YouTube](https://www.youtube.com/watch?v=CRKNIiXZN6U).
 
 ## Overview
 
@@ -28,7 +28,7 @@ The developed app simply displays the current weather for the location entered b
 
 ### Technical Requirements
 
-* A current version of [Node.js](https://nodejs.org/) (preferably 18.x or 20.x)
+* A current version of [Node.js](https://nodejs.org/) (at least 22.22, preferably an LTS version like 24.x or 26.x)
 * A code editor supporting TypeScript development (preferably the free [Microsoft Visual Studio Code](https://code.visualstudio.com/), as it was used to create the tutorial)
 
 ### Required Knowledge

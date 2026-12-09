@@ -14,3 +14,6 @@ node_modules/
 
 .DS_Store
 .env
+
+# ui5-tooling-modules cache
+.ui5-tooling-modules/
