@@ -51,6 +51,8 @@ After completing this step, a model for storing weather data will be created. Th
 
 1.	In the file `webapp/controller/Main.controller.ts`, delete the `public sayHello() ...` method and at its previous location instead create the `onInit` method to execute code when the controller is instantiated. 
 
+	> :information_source: The unit test in `webapp/test/unit/controller/Main.qunit.ts` checks for the `sayHello` method, so after removing it, the editor shows a TypeScript error in that test file and the tests fail. Just ignore this for now - you will adapt the tests in [Exercise 6](../ex6/README.md).
+
 	In the end, the method should look like this:
 	```ts
 		onInit(): void {
@@ -160,9 +162,9 @@ After completing this step, a model for storing weather data will be created. Th
 								@typescript-eslint/no-unused-vars
 	12:3  error    Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator
 								@typescript-eslint/no-floating-promises
-	16:9  error    Unsafe assignment of an `any` value
+	17:9  error    Unsafe assignment of an `any` value
 								@typescript-eslint/no-unsafe-assignment
-	17:42 error    Unsafe argument of type `any` assigned to a parameter of type `object`
+	18:42 error    Unsafe argument of type `any` assigned to a parameter of type `object`
 								@typescript-eslint/no-unsafe-argument
 	```											  
 
@@ -277,13 +279,13 @@ After completing the following steps, the main view will display the current wea
 			<content>
 				<form:SimpleForm>
 					<Label text="Temperature" />
-					<Text text="{/current_weather/temperature} Â°C" />
+					<Text text="{/current_weather/temperature} °C" />
 					
 					<Label text="Wind Speed" />
 					<Text text="{/current_weather/windspeed} km/h" />
 					
 					<Label text="Wind Direction" />
-					<Text text="{/current_weather/winddirection} Â°" />
+					<Text text="{/current_weather/winddirection} °" />
 				</form:SimpleForm>
 
 				<FormattedText class="sapUiResponsiveMargin" htmlText="&lt;a href='https://open-meteo.com/'&gt;Weather data by Open-Meteo.com&lt;/a&gt; under &lt;a href='https://creativecommons.org/licenses/by/4.0/'&gt;Attribution 4.0 International (CC BY 4.0)&lt;/a&gt; license" />
