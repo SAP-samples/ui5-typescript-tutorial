@@ -22,7 +22,7 @@ webapp/test
 
 The entry point of the test code is the `testsuite.qunit.html` which loads the `testsuite.qunit.ts`. Here the QUnit testsuite `unit/unitTests.qunit.ts` and the OPA5 testsuite `integration/opaTests.qunit.ts` are registered. These testsuites register all QUnit tests in the `unit/unitTests.qunit.ts` and all OPA5 tests in the `integration/opaTests.qunit.ts`.
 
-To make TypeScript aware about the additional module paths for the `unit` and the `integration` test code, we need to extend the paths information of the `tsconfig.json` with the following entries:
+To make TypeScript aware about the additional module paths for the `unit` and the `integration` test code, the `paths` information in `tsconfig.json` contains the following entries. They are already part of the app template, so you don't need to add them:
 
 ```json
 {
@@ -36,9 +36,9 @@ To make TypeScript aware about the additional module paths for the `unit` and th
 }
 ```
 
-As the test code is not runtime relevant, we can use a more general namespace rather than a unique one which simplifies writing the test code overall.
+Note that these `paths` are only known to TypeScript (e.g. for code completion and type checks in the editor) - the UI5 module loader in the browser does not know about the `unit` and `integration` prefixes. Therefore, the test modules reference each other with *relative* imports (like `import "./controller/Main.qunit";` in `unit/unitTests.qunit.ts`), while the application code is imported with its full namespace (like `import Main from "com/myorg/myapp/controller/Main.controller";`).
 
-> :tada: **NEW**: The overall TypeScript testing structure/setup is similar to the JavaScript structure except of using TypeScript to write the testsuites, the tests, the page objects, and the journeys. In addition, you can use the `tsconfig.json` to provide a general namespace for all unit and integration test sources to avoid repeating the application namespace.
+> :tada: **NEW**: The overall TypeScript testing structure/setup is similar to the JavaScript structure except of using TypeScript to write the testsuites, the tests, the page objects, and the journeys.
 
 ## Exercise 6.1 - Fixing the QUnit test
 
@@ -102,7 +102,15 @@ After completing these steps you are able to write an OPA5 test for your applica
   [...]
 ```
 
-3. Add the import `import Text from "sap/m/Text";` to the top of the file because otherwise TypeScript considers the `Text` in the type cast as DOM Text type.
+3. Update the imports at the top of the file: the `Press` action is no longer used, but the `EnterText` action, the `Text` control and the `Element` base class (imported as `UI5Element`) are now needed. So replace the `import Press ...` line with the following imports:
+
+```ts
+import Text from "sap/m/Text";
+import UI5Element from "sap/ui/core/Element";
+import EnterText from "sap/ui/test/actions/EnterText";
+```
+
+The `Text` import is particularly important, because otherwise TypeScript considers the `Text` in the type cast as the DOM `Text` type. Similarly, `UI5Element` avoids confusion with the DOM `Element` type.
 
 As result, the overall `MainPage.ts` file should look [like this](com.myorg.myapp/webapp/test/integration/pages/MainPage.ts).
 
@@ -142,7 +150,7 @@ The tests can be executed either manually or in an automated way using Karma. Th
 2. *Test-driven* development by running Karma in watch mode using `npm run karma` (which triggers the test each time a source file changes)
 3. *Headless testing* by running Karma either without coverage reporting using `npm run karma-ci` or with using `npm run karma-ci-cov`
 
-Running the tests in *headless mode* will create a coverage folder which includes different reports which are defined in the `karma-ci.conf.js`:
+Running the tests in *headless mode with coverage* (`npm run karma-ci-cov`) will create a coverage folder which includes different reports which are defined in the `karma-ci-cov.conf.js`:
 
 ```json
   [...]
@@ -233,21 +241,18 @@ The test code above waits until the control has been rendered by using an event 
 
 As result, the file should look [like this](com.myorg.myapp/webapp/test/unit/control/WindDirection.qunit.ts).
 
-6. Add the new QUnit test `unit/control/WindDirection.qunit` to the QUnit testsuite `webapp/test/unit/unitTests.qunit.ts`:
+6. Add the new QUnit test `unit/control/WindDirection.qunit` to the QUnit testsuite `webapp/test/unit/unitTests.qunit.ts`, so that it looks like this:
 
 ```ts
-// import all your QUnit tests here
-void Promise.all([
-	import("unit/controller/Main.qunit"),
-	import("unit/control/WindDirection.qunit"),
-]).then(() => {
-	QUnit.start();
-});
+import "./controller/Main.qunit";
+import "./control/WindDirection.qunit";
 ```
 
-Now you can validate whether the test execution works properly by starting the development server and the general test html page with the following command: `npm start -- -o test/testsuite.qunit.html`. By clicking on the field `unit/unitTests` you will reach the generic test page for unit tests. 
+> :warning: **Remark:** Use relative paths here. As explained above, the `unit/...` paths are only known to TypeScript - if you used them here, the tests could not be loaded in the browser and the unit tests would silently not be executed.
 
-> :tada: **NEW**: New QUnit or OPA tests need to be added to testsuites to include them into the automated execution.
+Now you can validate whether the test execution works properly by starting the development server and the general test html page with the following command: `npm start -- -o test/testsuite.qunit.html`. By clicking on the field `unit/unitTests` you will reach the generic test page for unit tests, which should now show three tests. 
+
+> :tada: **NEW**: New QUnit or OPA tests need to be imported in the respective testsuite (`unit/unitTests.qunit.ts` or `integration/opaTests.qunit.ts`) to include them into the execution.
 
 > :tada: **NEW**: You also learned how to create a QUnit test for controls checking their properties or the rendered control.
 

@@ -28,17 +28,17 @@ Afterwards, you need to enhance the `ui5.yaml` file and add the `ui5-tooling-mod
 > Make absolutely sure the indentation is correct! It needs to be like for the previous items!
 
 ```yaml
-  specVersion: "4.0"
-  […]
-  builder:
-    customTasks:
+specVersion: "4.0"
+[…]
+builder:
+  customTasks:
     - name: ui5-tooling-modules-task
       afterTask: replaceVersion
       configuration:
         addToNamespace: true
     […]
-  server:
-    customMiddleware:
+server:
+  customMiddleware:
     - name: ui5-tooling-modules-middleware
       afterMiddleware: compression
     […]
@@ -108,7 +108,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 
 3. While this works well when loading UI5 from localhost, it will fail when loading UI5 from the CDN in `index-cdn.html` (e.g. from `https://sdk.openui5.org/1.148/resources/sap-ui-core.js` in the sample sources): as always, UI5 resolves modules by default relatively to UI5 itself, so it tries to load Nominatim from the CDN as well (e.g. `https://sdk.openui5.org/1.148/resources/nominatim-client.js`), which of course does not exist.
 
-	Therefore, in `webapp/index-cdn.html`, in addition to the application resourceRoots, add the following setting: `"nominatim-client": "resources/nominatim-client"`. As result this section should look as follows:
+	Therefore, in `webapp/index-cdn.html`, in addition to the application resourceRoots, add the following setting: `"nominatim-client": "./resources/nominatim-client"`. As result this section should look as follows:
 
 	```
 			data-sap-ui-resourceroots='{
@@ -168,6 +168,12 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 	```
 
 	The results are - as the editor shows on hovering - also nicely typed and of type `Nominatim.SearchResultItem[]`. The structure of this type can be inspected in detail in `node_modules/nominatim-client/index.d.ts`. We are interested in the resolved coordinates `lat`/`lon` and the place name belonging to them: `display_name`. As an array of such results is returned, we blindly use the first entry, which should be the most likely hit, or display a message box when the result is empty.
+
+	The `MessageBox` used here is the one whose unused import you removed in [Exercise 2.4](../ex2/README.md#exercise-24-fix-linting-errors-and-define-a-custom-type). So now TypeScript reports *"Cannot find name 'MessageBox'"*. Add the import again at the top of the file (or use the Quick Fix):
+
+	```ts
+	import MessageBox from "sap/m/MessageBox";
+	```
 
 	> :tada: **NEW**: The `MessageBox.Action.CLOSE` action has been explicitly used to get the non-default "Close" button, in order to demonstrate how enums in controls are accessible in UI5 with TypeScript: they are properties of the module's default export since version 1.115.0 (June 2023).
 
