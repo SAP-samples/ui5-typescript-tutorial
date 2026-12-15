@@ -1,13 +1,23 @@
+<% if (gte1_142_0) { -%>
 import type {SuiteConfiguration} from "sap/ui/test/starter/config";
+<% } -%>
 export default {
-	name: "Unit test suite for the UI5 Application: <%= appId %>",
+	name: "QUnit test suite for the UI5 Application: <%= namespace %>",
 	defaults: {
 		page: "ui5://test-resources/<%= appURI %>/Test.qunit.html?testsuite={suite}&test={name}",
 		qunit: {
 			version: 2
 		},
+		sinon: {
+			version: 4
+		},
 		ui5: {
+			language: "EN",
 			theme: "<%= defaultTheme %>"
+		},
+		coverage: {
+			only: ["<%= appURI %>/"],
+			never: ["test-resources/<%= appURI %>/"]
 		},
 		loader: {
 			paths: {
@@ -17,10 +27,10 @@ export default {
 	},
 	tests: {
 		"unit/unitTests": {
-			title: "Unit tests for the UI5 Application: <%= appId %>"
+			title: "Unit tests for <%= namespace %>"
 		},
 		"integration/opaTests": {
-			title: "Integration tests for the UI5 Application: <%= appId %>"
+			title: "Integration tests for <%= namespace %>"
 		}
 	}
-} satisfies SuiteConfiguration;
+}<% if (gte1_142_0) { -%> satisfies SuiteConfiguration<% }  -%>;
