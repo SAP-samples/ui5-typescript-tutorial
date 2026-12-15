@@ -17,9 +17,6 @@ After completing these steps you will have created a custom control in TypeScrip
 	import RenderManager from "sap/ui/core/RenderManager";
 	import type { MetadataOptions } from "sap/ui/core/Element";
 
-	/**
-	 * @namespace com.myorg.myapp.control
-	 */
 	export default class WindDirection extends Control {
 
 		static readonly metadata: MetadataOptions = {
@@ -121,6 +118,8 @@ To use this tool:
 	>       configuration:
 	>         generateTsInterfacesJsDoc: verbose
 	> ```
+	>
+	> If you do so, add the same setting to the `ui5-tooling-transpile-middleware` configuration in `ui5-coverage.yaml` (next to `coverage: true`), as the interface generator also runs while the tests are executed. Otherwise each test run regenerates the file with less JSDoc.
 
 3.  To complete the setup of the generated interface, the control class needs to declare its constructors, in order to make TypeScript aware of the possible constructor settings. The interface generator cannot do this on its own, as it does not touch your source files. So add the following block into the `WindDirection` class body in the file `webapp/control/WindDirection.ts`:
 

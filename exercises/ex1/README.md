@@ -7,10 +7,12 @@ In this exercise, you will create a UI5 TypeScript application from scratch and 
 The first step is using the UI5 TypeScript application template available within the Easy UI5 Generator. Inside an (empty) directory of your choice, enter this command into the console:
 
 ```sh
-yo easy-ui5 SAP-samples/ui5-typescript-tutorial
+yo easy-ui5 SAP-samples/ui5-typescript-tutorial --skipNested
 ```
 
 > :information_source: To keep this tutorial stable, a frozen copy of the official generator for UI5 TypeScript applications is used. The official generator continuously evolves and we don't want to keep updating this tutorial. With Easy UI5 Generator `3.6.2` it is possible to fetch a generator directly from a GitHub repository. This ensures a stable baseline for the tutorial. When starting new productive projects, it is highly recommended to use the official generator via: `yo easy-ui5 ts-app`.
+
+> :warning: **Remark:** Don't forget the `--skipNested` option. The generator offers to add further, "nested" generators (for end-to-end testing with wdi5), which are not needed for this tutorial. Without this option, the current Easy UI5 version fails with the error *"Cannot read properties of undefined (reading 'find')"* when the generator is fetched from a GitHub repository like here.
 
 Now Yeoman will ask you several questions necessary to create your application. The questions and recommended answers (just press `Enter` to confirm the defaults) are:
 
@@ -18,14 +20,17 @@ Now Yeoman will ask you several questions necessary to create your application. 
 ? Enter your application id (namespace)? com.myorg.myapp
 ? Which framework do you want to use? OpenUI5
 ? Which framework version do you want to use? <highest available version>
+? Which view syntax do you want to use? XML
 ? Who is the author of the application? <Your Name>
 ? Would you like to create a new directory for the application? Yes
 ? Would you like to initialize a local git repository for the application? Yes
 ```
 
+For the view syntax, make sure to choose `XML` (the default): the alternative `TSX` syntax for writing views in TypeScript is still in incubation and not covered by this tutorial.
+
 The sample sources of this tutorial use UI5 version 1.148.11, a patch of the long-term maintenance version 1.148. The generator proposes the highest available version, which is usually newer than that. Using it is fine: the tutorial works the same way.
 
-> :information_source: When you compare your project with the sample sources, the UI5 version is the main expected difference. It appears in `ui5.yaml` and `ui5-dist.yaml` (`framework` > `version`), in `webapp/manifest.json` (`minUI5Version`), in `package.json` (the version of the `@openui5/types` dev dependency), and in the CDN URL in `webapp/index-cdn.html` (see below). Apart from that, the author name and the exact versions recorded in `package-lock.json`, your project should look the same as the [sample sources](com.myorg.myapp).
+> :information_source: When you compare your project with the sample sources, the UI5 version is the main expected difference. It appears in `ui5.yaml`, `ui5-dist.yaml` and `ui5-coverage.yaml` (`framework` > `version`), in `webapp/manifest.json` (`minUI5Version`), in `package.json` (the version of the `@openui5/types` dev dependency), and in the CDN URL in `webapp/index-cdn.html` (see below). Apart from that, the author name and the exact versions recorded in `package-lock.json`, your project should look the same as the [sample sources](com.myorg.myapp).
 
 After answering all questions, Yeoman runs `npm install` in the application directory. This can take a while.
 
@@ -97,25 +102,37 @@ As long as you do not stop the `npm start` script (and unless `ui5.yaml` has bee
 
 ## Exercise 1.4 - (OPTIONAL) Running the Tests
 
-The project already contains basic tests and has the "Karma" test runner set up, so you can conveniently launch the tests (unit and integration tests) by executing the following terminal command:
+The project already contains basic tests (unit and integration tests) and has the [UI5 Test Runner](https://www.npmjs.com/package/ui5-test-runner) set up, which executes them in a headless browser (no user interface) and measures the code coverage. Together with linting (see below), you can run all of this with the following terminal command:
 
 ```sh
-npm run karma
+npm test
 ```
 
-This will open a browser window and you can actually see what the OPA test is doing. For centrally-running integration tests, the `karma-ci` script is suited better as it runs a headless browser (no user interface). To additionally measure code coverage, you can run `npm run karma-ci-cov`. The coverage results are collected in the newly created `coverage` folder. In its `report-html` subfolder there is a nicely presented HTML report (you can e.g. just drag&drop the `index.html` file from there to your browser).
+The tests run in a Chrome browser controlled by [Puppeteer](https://pptr.dev/). When you run the tests for the first time, this browser is downloaded automatically (once per machine; it needs a few hundred MB of disk space), so the first run takes a bit longer.
 
-In addition to the tests, linting for the TypeScript code is set up with [ESLint](https://eslint.org/) and [typescript-eslint](https://typescript-eslint.io/) - configured in `eslint.config.mjs`. You can execute it with:
+> :information_source: The test run starts its own development server on port 8081 (`npm run start-coverage`, configured in `ui5-coverage.yaml`). It serves the application code with additional instrumentation for measuring the code coverage. As it uses a different port, you can keep the regular development server (`npm start`, port 8080) running while running the tests. The test server is stopped automatically after the test run.
+
+After the run, the console shows the test results and a code coverage summary. More detailed reports are created in the project:
+- `report/report.html`: the test report, including screenshots taken during the integration test
+- `coverage/lcov-report/index.html`: the code coverage report (you can e.g. just drag&drop the file to your browser)
+
+If a test fails or the code coverage falls below the thresholds configured in the `test-ui5` script in `package.json` (50%), `npm test` fails.
+
+You can also run the tests against the development server already running via `npm start` - this is faster as no additional server needs to be started, but does not measure the code coverage:
+
+```sh
+npm run test-runner
+```
+
+Or just open [http://localhost:8080/test/testsuite.qunit.html](http://localhost:8080/test/testsuite.qunit.html) in your browser while `npm start` is running and click one of the listed test pages (or "Run All"), to see the tests running and what the OPA integration test is doing in the app. Thanks to the live reload of the development server, an open test page re-runs the tests whenever you save a change.
+
+In addition to the tests, linting for the TypeScript code is set up with [ESLint](https://eslint.org/) and [typescript-eslint](https://typescript-eslint.io/) - configured in `eslint.config.mjs`. You can execute it separately with:
 
 ```sh
 npm run lint
 ```
 
-Finally, you can do everything - linting and headless testing with code coverage - by running:
-
-```sh
-npm test
-```
+> :tada: **NEW**: In the 12/2026 update of this tutorial, the [Karma](https://karma-runner.github.io/) test runner used before has been replaced with the UI5 Test Runner, as Karma and its UI5 plugin `karma-ui5` are deprecated.
 
 ## Summary
 

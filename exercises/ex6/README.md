@@ -142,41 +142,24 @@ Now you can validate whether the test execution works properly by starting the d
 
 > :tada: **NEW**: This exercise shows how you can define your page object with TypeScript and benefit from code completion for your OPA5 journey using the OPA5 test code and your page object.
 
-## Exercise 6.3 - Executing the tests using Karma
+## Exercise 6.3 - Executing the tests
 
-The tests can be executed either manually or in an automated way using Karma. The setup provides the following options:
+The tests can be executed either manually in the browser or in an automated way using the [UI5 Test Runner](https://www.npmjs.com/package/ui5-test-runner), which was already briefly introduced in [Exercise 1.4](../ex1/README.md#exercise-14---optional-running-the-tests). The setup provides the following options:
 
-1. *Manual execution*  using `npm start` and execute the tests by opening the [testsuite](http://localhost:8080/test/testsuite.qunit.html) in your browser (or as done in exercise 6.1 or 6.2 by directly opening the QUnit or the OPA5 testsuite)
-2. *Test-driven* development by running Karma in watch mode using `npm run karma` (which triggers the test each time a source file changes)
-3. *Headless testing* by running Karma either without coverage reporting using `npm run karma-ci` or with using `npm run karma-ci-cov`
+1. *Manual execution* using `npm start` and opening the [testsuite](http://localhost:8080/test/testsuite.qunit.html) in your browser (or, as done in exercise 6.1 or 6.2, directly opening the QUnit or the OPA5 test page). This is also suited for *test-driven* development: thanks to the live reload of the development server, an open test page re-runs the tests each time you save a source file.
+2. *Headless testing against the running development server* using `npm run test-runner` while `npm start` is running. This quickly runs all tests in a headless browser, but does not measure the code coverage.
+3. *Headless testing with code coverage* using `npm test`, which runs the linting and then the `test-ui5` script. It starts a separate development server with code instrumentation on port 8081, runs all tests, checks the code coverage and stops the server again. As it does not need anything else to be running, this is the option to use in continuous integration (CI) pipelines.
 
-Running the tests in *headless mode with coverage* (`npm run karma-ci-cov`) will create a coverage folder which includes different reports which are defined in the `karma-ci-cov.conf.js`:
+> :information_source: The steps of the third option can also be run separately: start the instrumented server with `npm run start-coverage` and, while it is running, execute the tests with `npm run test-runner-coverage`.
 
-```json
-  [...]
-    coverageReporter: {
-      dir: "coverage",
-      reporters: [
-        { type: "html", subdir: "report-html" },
-        { type: "cobertura", subdir: ".", file: "cobertura.txt" },
-        { type: "lcovonly", subdir: ".", file: "report-lcovonly.txt" },
-        { type: "text-summary" }
-      ]
-    }
-  [...]
-```
+The code coverage is measured in the following way:
+- `ui5-coverage.yaml` configures the `ui5-tooling-transpile-middleware` with `coverage: true`. With this setting, the TypeScript code is not only transpiled, but also *instrumented* (using [`babel-plugin-istanbul`](https://www.npmjs.com/package/babel-plugin-istanbul)), so the executed code is tracked while the tests are running.
+- `.nycrc.json` excludes the test code itself from the coverage report.
+- The UI5 Test Runner collects the coverage information from all test pages, creates the reports and checks the thresholds given in the `test-ui5` script in `package.json` (`-ccb 50 -ccf 50 -ccl 50 -ccs 50`: at least 50% of the branches, functions, lines and statements must be covered).
 
-To investigate the coverage of your TypeScript code, you can open the `coverage/report-html/index.html` in your default browser.
+After running `npm test`, the console shows a coverage summary per file. To investigate the coverage of your TypeScript code in detail, open `coverage/lcov-report/index.html` in your browser: as the instrumentation happens on the TypeScript sources, the report shows the original TypeScript code. The test results, including screenshots taken during the OPA5 tests, can be found in `report/report.html`.
 
-> :tada: **NEW**: Running code coverage for your application can be enabled easily by using the [`karma-ui5-transpile`](https://www.npmjs.com/package/karma-ui5-transpile) preprocessor. The configuration for coverage is already included in the template.
-
-```json
-  [...]
-    preprocessors: {
-      "webapp/**/*.ts": ["ui5-transpile"]
-    },
-  [...]
-```
+> :tada: **NEW**: In the 12/2026 update of this tutorial, the [Karma](https://karma-runner.github.io/) test runner has been replaced with the UI5 Test Runner, which runs the test pages in parallel in separate browser instances. Code coverage for TypeScript code is now measured by the `ui5-tooling-transpile` middleware itself, so no separate preprocessor is needed anymore.
 
 ## Exercise 6.4 - Creating a QUnit test for the WindDirection control (Optional)
 

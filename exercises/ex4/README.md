@@ -31,6 +31,7 @@ Afterwards, you need to enhance the `ui5.yaml` file and add the `ui5-tooling-mod
 specVersion: "4.0"
 […]
 builder:
+  […]
   customTasks:
     - name: ui5-tooling-modules-task
       afterTask: replaceVersion
@@ -49,6 +50,19 @@ This will execute the custom task after the `replaceVersion` task and add the cu
 The option `addToNamespace` of the `ui5-tooling-modules-task` ensures that the used NPM package is moved into the thirdparty folder of the current projects' namespace. This option has three advantages: resources are project-local, no `resourceRoots` mapping is needed, and the NPM package is included in the preload bundle.
 
 After this step, the `ui5.yaml` should look like this: [`ui5.yaml`](com.myorg.myapp/ui5.yaml).
+
+The tests are not run with `ui5.yaml`, but with the separate configuration file `ui5-coverage.yaml` (see [Exercise 1.4](../ex1/README.md#exercise-14---optional-running-the-tests)), which only contains a `server` section. Add the `ui5-tooling-modules-middleware` there as well - again as the **first** custom middleware - otherwise the application cannot load the NPM package while the tests are running:
+
+```yaml
+[…]
+server:
+  customMiddleware:
+    - name: ui5-tooling-modules-middleware
+      afterMiddleware: compression
+    […]
+```
+
+After this step, the `ui5-coverage.yaml` should look like this: [`ui5-coverage.yaml`](com.myorg.myapp/ui5-coverage.yaml).
 
 `ui5-tooling-modules` caches information about the bundled NPM packages in a `.ui5-tooling-modules` folder in the project root. As this folder is generated, it should not be committed to version control. So add the following lines to the `.gitignore` file in the project root:
 

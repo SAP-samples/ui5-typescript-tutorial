@@ -27,7 +27,7 @@ After completing this section, the view will have an input field for entering th
 			const location = evt.getParameters().value;
 		}
 	```
-	The returned location will be handled in the next exercise. Until then, `npm run lint` reports a warning that `location` is assigned a value but never used - this is expected and will disappear in the next exercise.
+	The returned location will be handled in the next exercise. Until then, `npm run lint` reports an error that `location` is assigned a value but never used - this is expected and will disappear in the next exercise.
 
 2. Now a TypeScript error is displayed in the code editor: *"Parameter 'evt' implicitly has an 'any' type."*
 
