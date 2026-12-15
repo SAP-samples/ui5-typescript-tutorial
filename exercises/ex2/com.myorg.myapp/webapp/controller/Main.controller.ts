@@ -9,9 +9,6 @@ type WeatherInfo = {
 	}
 }
 
-/**
- * @namespace com.myorg.myapp.controller
- */
 export default class Main extends BaseController {
 	onInit(): void {
 		const model = new JSONModel();

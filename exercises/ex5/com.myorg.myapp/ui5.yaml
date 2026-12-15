@@ -11,6 +11,9 @@ framework:
     - name: sap.ui.layout
     - name: themelib_sap_horizon
 builder:
+  resources:
+    excludes:
+      - "test/e2e/**"
   customTasks:
     - name: ui5-tooling-modules-task
       afterTask: replaceVersion

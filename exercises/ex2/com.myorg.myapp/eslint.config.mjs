@@ -1,22 +1,25 @@
 import eslint from "@eslint/js";
+import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-	{
-		ignores: ["dist/", "coverage/", "**/*.gen.d.ts", "**/*.js", "**/*.mjs"]
-	},
 	eslint.configs.recommended,
-	tseslint.configs.recommendedTypeChecked,
+	...tseslint.configs.recommended,
+	...tseslint.configs.recommendedTypeChecked,
 	{
 		languageOptions: {
+			globals: {
+				...globals.browser,
+				sap: "readonly"
+			},
+			ecmaVersion: 2023,
 			parserOptions: {
-				projectService: true,
+				project: true,
 				tsconfigRootDir: import.meta.dirname
 			}
-		},
-		rules: {
-			// report unused variables as warning only (during development they are common)
-			"@typescript-eslint/no-unused-vars": "warn"
 		}
+	},
+	{
+		ignores: ["eslint.config.mjs", "webapp/test/e2e/**"]
 	}
 );
