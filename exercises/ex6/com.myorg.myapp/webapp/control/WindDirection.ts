@@ -18,7 +18,7 @@ export default class WindDirection extends Control {
 		}
 	}
 
-	renderer = {
+	static renderer = {
 		apiVersion: 2,
 		render: (rm: RenderManager, control: WindDirection) => {
 			rm.openStart("div", control);

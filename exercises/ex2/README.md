@@ -25,7 +25,7 @@ After completing this section, you will have a basic understanding of how UI5 ap
 
 	For defining the class in UI5, this conversion also needs the full name of the class in UI5 terms (here: `com.myorg.myapp.Component`). It is derived automatically from the application namespace (the app ID in `manifest.json`) and the location of the file within the `webapp` folder. E.g. the controller in `webapp/controller/Main.controller.ts` becomes `com.myorg.myapp.controller.Main`.
 
-	> :tada: **NEW**: Previously, the class name had to be given explicitly in a `@namespace` JSDoc comment above each class definition (like `/** @namespace com.myorg.myapp */`). This is no longer needed, as the transpilation tooling now derives it automatically. You may still see such comments in older projects or samples - they continue to work.
+	> :tada: **NEW**: Previously, the class name had to be given explicitly in a `@namespace` JSDoc comment above each class definition (like `/** @namespace com.myorg.myapp */`). This is no longer needed, as the transpilation tooling now derives it automatically. This requires `ui5-tooling-transpile` version 3.14.0 or newer, which the generated project already uses. You may still see such comments in older projects or samples - they continue to work, and in projects with older tooling versions you still need them.
 
 	How member methods and properties like the metadata are written inside the class body is also standard JavaScript class syntax.
 
