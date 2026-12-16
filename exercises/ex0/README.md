@@ -10,6 +10,8 @@ Next to [Node.js](https://nodejs.org/de/download) you need to install [Yeoman](h
 npm install -g yo generator-easy-ui5
 ```
 
+> :information_source: Recent npm versions no longer run the install scripts of packages by default and print a warning like `npm warn install-scripts ... Run npm install -g --allow-scripts=generator-easy-ui5,yo ...`. You can ignore this warning: the only skipped script of these packages runs a diagnosis of the Yeoman setup, which is not needed for this tutorial.
+
 Please verify your installation to see if Yeoman has been installed correctly and the Easy UI5 Generator is available by executing the following command in your console:
 
 ```sh

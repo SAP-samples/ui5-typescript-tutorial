@@ -12,7 +12,7 @@ yo easy-ui5 SAP-samples/ui5-typescript-tutorial --skipNested
 
 > :information_source: To keep this tutorial stable, a frozen copy of the official generator for UI5 TypeScript applications is used. The official generator continuously evolves and we don't want to keep updating this tutorial. With Easy UI5 Generator `3.6.2` it is possible to fetch a generator directly from a GitHub repository. This ensures a stable baseline for the tutorial. When starting new productive projects, it is highly recommended to use the official generator via: `yo easy-ui5 ts-app`.
 
-> :warning: **Remark:** Don't forget the `--skipNested` option. The generator offers to add further, "nested" generators (for end-to-end testing with wdi5), which are not needed for this tutorial. Without this option, the current Easy UI5 version fails with the error *"Cannot read properties of undefined (reading 'find')"* when the generator is fetched from a GitHub repository like here.
+> :information_source: The `--skipNested` option tells Easy UI5 not to run the additional, "nested" generators of the application template. Without it, end-to-end testing with [wdi5](https://ui5-community.github.io/wdi5/) would be set up in addition (in `webapp/test/e2e`), which is not covered by this tutorial and adds many further dependencies. Easy UI5 versions up to `3.11.0` even fail with the error *"Cannot read properties of undefined (reading 'find')"* when the option is missing - in this case simply run the command again with the option.
 
 Now Yeoman will ask you several questions necessary to create your application. The questions and recommended answers (just press `Enter` to confirm the defaults) are:
 
@@ -124,12 +124,24 @@ You can also run the tests against the development server already running via `n
 npm run test-runner
 ```
 
+When you add the `--watch` option, the UI5 Test Runner keeps running after the tests, watches the `webapp` folder and re-runs the tests whenever you save a change (stop it with `Ctrl+C`):
+
+```sh
+npm run test-runner -- --watch
+```
+
 Or just open [http://localhost:8080/test/testsuite.qunit.html](http://localhost:8080/test/testsuite.qunit.html) in your browser while `npm start` is running and click one of the listed test pages (or "Run All"), to see the tests running and what the OPA integration test is doing in the app. Thanks to the live reload of the development server, an open test page re-runs the tests whenever you save a change.
 
 In addition to the tests, linting for the TypeScript code is set up with [ESLint](https://eslint.org/) and [typescript-eslint](https://typescript-eslint.io/) - configured in `eslint.config.mjs`. You can execute it separately with:
 
 ```sh
 npm run lint
+```
+
+The project also contains the [UI5 linter](https://github.com/UI5/linter), which checks the code and configuration for UI5-specific issues like the usage of deprecated APIs. You can run it with:
+
+```sh
+npm run ui5lint
 ```
 
 > :tada: **NEW**: In the 12/2026 update of this tutorial, the [Karma](https://karma-runner.github.io/) test runner used before has been replaced with the UI5 Test Runner, as Karma and its UI5 plugin `karma-ui5` are deprecated.
