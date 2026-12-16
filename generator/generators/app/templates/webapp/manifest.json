@@ -1,5 +1,5 @@
 {
-	"_version": "1.21.0",
+	"_version": "<%= gte1_136_0 ? '2.0.0' : '1.21.0' %>",
 
 	"sap.app": {
 		"id": "<%= appId %>",
@@ -65,8 +65,8 @@
 		"routing": {
 			"config": {
 				"routerClass": "sap.m.routing.Router",
-				"type": "View",<% if (viewType === "TSX") { %>
-				"async": true,<% } else { %>
+				"type": "View",<% if (viewType === "TSX") { if (!gte1_136_0) { %>
+				"async": true,<% } } else { %>
 				"viewType": "XML",
 				"path": "<%= appId %>.view",<% } %>
 				"controlId": "app",

@@ -115,11 +115,13 @@ function assertTsxProject({ result, read, json, notices }, types = "@openui5/typ
 	assert.equal(config.server.customMiddleware[1].name, "ui5-middleware-livereload");
 	const coverage = yaml.load(read("ui5-coverage.yaml"));
 	assert.deepEqual(coverage.server.customMiddleware[0].configuration, { transformJSX: transpile.transformJSX, coverage: true });
-	const manifest = json("webapp/manifest.json")["sap.ui5"];
+	const manifestJson = json("webapp/manifest.json");
+	const manifest = manifestJson["sap.ui5"];
 	assert.equal(manifest.rootView.viewName, "module:" + appURI + "/view/App");
 	assert.equal(manifest.rootView.type, undefined);
 	assert.deepEqual(manifest.dependencies.libs, { "sap.ui.core": {}, "sap.m": {}, "ui5.community.jsx.runtime": {} });
-	assert.equal(manifest.routing.config.async, true);
+	// manifest v2 is always async and rejects the explicit flag
+	assert.equal(manifest.routing.config.async, manifestJson._version === "2.0.0" ? undefined : true);
 	assert.equal(manifest.routing.config.viewType, undefined);
 	assert.equal(manifest.routing.config.path, undefined);
 	assert.equal(manifest.routing.targets.main.name, "module:" + appURI + "/view/Main");
@@ -172,6 +174,24 @@ test("explicit XML skips the view prompt", async () => {
 		project.result.cleanup();
 	}
 });
+
+for (const [frameworkVersion, manifestVersion] of [
+	["1.136.0", "2.0.0"],
+	["1.135.0", "1.21.0"]
+]) {
+	for (const viewType of ["XML", "TSX"]) {
+		test(`UI5 ${frameworkVersion} ${viewType} uses manifest version ${manifestVersion}`, async () => {
+			const project = await generate({ frameworkVersion, viewType });
+			try {
+				const manifest = project.json("webapp/manifest.json");
+				assert.equal(manifest._version, manifestVersion);
+				assert.equal(manifest["sap.ui5"].dependencies.minUI5Version, frameworkVersion);
+			} finally {
+				project.result.cleanup();
+			}
+		});
+	}
+}
 
 test("TSX option configures typed views and all transpilation paths", async () => {
 	const project = await generate({ viewType: "tsx" });
