@@ -14,7 +14,7 @@ type WeatherInfo = {
 }
 
 export default class Main extends BaseController {
-	onInit(): void {
+	onInit(): void | undefined {
 		const model = new JSONModel();
 		this.setModel(model);
 		void this.loadWeatherData();

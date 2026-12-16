@@ -146,7 +146,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 
 	The library is now available in the controller and we can start using it. Further down, in the `locationChange` method, after getting the location from the event parameters, start typing "Nominatim." and the editor will suggest using the `createClient(...)` method.
 
-	<img src="images/nominatim_createClient.png" width="1432">
+	<img src="images/nominatim_createClient.png" width="749">
 
 	This means the type definitions for this library have automatically been found!<br>
 	It's because the `nominatim-client` comes with type definitions inside the package (in `node_modules/nominatim-client/index.d.ts`) and the `"types": "index.d.ts"` entry in its `package.json` points to them.

@@ -53,18 +53,18 @@ After completing this step, a model for storing weather data will be created. Th
 
 	In the end, the method should look like this:
 	```ts
-		onInit(): void {
+		onInit(): void | undefined {
 			const model = new JSONModel();
 			this.setModel(model);
 		}
 	```
 	But to experience how code assist works and makes development more efficient, we recommend that you just start typing "ini" manually and keep an eye on the suggestions provided by your editor!
 
-	<img src="images/create_onInit.png" width="1312">
+	<img src="images/create_onInit.png" width="634">
 
-	The editor knows that all Controllers have an `onInit` method and not only suggests to add it, but also shows the according documentation right away. You will not accidentally name the method `init()` anymore and you don't need to type all the braces - just accept the suggestion and you get the method body for free:
+	The editor knows that all Controllers have an `onInit` method and not only suggests to add it, but also shows its signature right away. Once the method is inserted, you can hover over its name to see the full documentation. You will not accidentally name the method `init()` anymore and you don't need to type all the braces - just accept the suggestion and you get the method body for free:
 	```js
-		onInit(): void {
+		onInit(): void | undefined {
 			
 		}
 	```
@@ -75,7 +75,7 @@ After completing this step, a model for storing weather data will be created. Th
 
 	If you just type `JSONModel` without selecting anything from the list, the import may not be created. Instead, an error will notify you that the class is not known.
 
-	<img src="images/jsonmodel_error.png" width="1138">
+	<img src="images/jsonmodel_error.png" width="663">
 
 	You could then manually type the import, but at least in Visual Studio Code the error popup does also offer a "Quick Fix..." option, which upon selection suggests adding the missing import.
 	
@@ -87,7 +87,7 @@ After completing this step, a model for storing weather data will be created. Th
 
 	As mentioned, in the end, the method should look like this:
 	```ts
-		onInit(): void {
+		onInit(): void | undefined {
 			const model = new JSONModel();
 			this.setModel(model);
 		}
@@ -210,7 +210,7 @@ After completing this step, a model for storing weather data will be created. Th
 	}
 
 	export default class Main extends BaseController {
-		onInit(): void {
+		onInit(): void | undefined {
 			const model = new JSONModel();
 			this.setModel(model);
 			void this.loadWeatherData();
