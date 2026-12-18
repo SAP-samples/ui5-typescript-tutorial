@@ -7,7 +7,7 @@ import AppGenerator from "../generators/app/index.js";
 const namespace = "com.example.app";
 const appURI = "com/example/app";
 
-async function generate(options = {}, answers = {}) {
+async function generate(options = {}, answers = {}, failingCommand, gitUserName) {
 	const prompts = [];
 	const notices = [];
 	const commands = [];
@@ -25,6 +25,9 @@ async function generate(options = {}, answers = {}) {
 		})
 		.withAnswers(answers)
 		.onGenerator((generator) => {
+			if (gitUserName !== undefined) {
+				generator.user.git.name = () => gitUserName || undefined; // simulate the git configuration
+			}
 			const prompt = generator.prompt.bind(generator);
 			generator.prompt = (questions) => {
 				prompts.push(...questions);
@@ -37,6 +40,9 @@ async function generate(options = {}, answers = {}) {
 			};
 			generator.spawnCommandSync = (command, args) => {
 				commands.push([command, args]);
+				if (failingCommand && command === failingCommand[0] && args[0] === failingCommand[1]) {
+					throw new Error(`Command failed with exit code 128: ${command} ${args.join(" ")}`);
+				}
 				return { status: 0 };
 			};
 		})
@@ -253,4 +259,24 @@ test("invalid view option falls back to the view prompt", async () => {
 	} finally {
 		project.result.cleanup();
 	}
+});
+
+test("missing author falls back to a default instead of failing", async () => {
+	const { prompts, json } = await generate({ author: undefined }, { author: "" }, undefined, "");
+	assert.ok(prompts.some((prompt) => prompt.name === "author" && prompt.default));
+	assert.equal(json("package.json").author, "UI5 Developer");
+});
+
+test("failing initial git commit does not fail the generator", async () => {
+	const { commands, notices } = await generate({ initrepo: true }, {}, ["git", "commit"]);
+	assert.deepEqual(
+		commands.filter(([command]) => command === "git").map(([, args]) => args[0]),
+		["init", "add", "commit"]
+	);
+	assert.ok(notices.some((notice) => String(notice).includes("initial commit could not be created")));
+});
+
+test("missing git does not fail the generator", async () => {
+	const { notices } = await generate({ initrepo: true }, {}, ["git", "init"]);
+	assert.ok(notices.some((notice) => String(notice).includes("git repository could not be initialized")));
 });

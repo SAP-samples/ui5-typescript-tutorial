@@ -16,6 +16,9 @@ const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
 const webappTestDir = path.normalize("webapp/test/");
 const webappTestDir_lt1_124 = path.normalize("webapp/test-lt1_124/");
 
+// used when no author is given and none can be derived from the git configuration
+const defaultAuthor = "UI5 Developer";
+
 export default class extends Generator {
 	static displayName = "Create a new UI5 application with TypeScript";
 	static nestedGenerators = ["wdi5"]; // add wdi5 support
@@ -215,7 +218,7 @@ export default class extends Generator {
 				type: "input",
 				name: "author",
 				message: "Who is the author of the application?",
-				default: this.user.git.name()
+				default: this.user.git.name() || defaultAuthor
 			});
 		}
 
@@ -244,6 +247,7 @@ export default class extends Generator {
 				.forEach((key) => {
 					props[key] = props[key] || this.options[key];
 				});
+			props.author = props.author || defaultAuthor; // e.g. no git user name configured and the prompt was confirmed empty
 			props.namespace = props.namespace || props.appNamespace; // use "namespace" from here ("appNamespace" was used in the CLI to prevent a conflict with native this.options content)
 			props.viewType = props.viewType || this.options.viewType || "XML";
 			if (props.viewType === "TSX") {
@@ -332,15 +336,32 @@ export default class extends Generator {
 
 	end() {
 		if (this.config.get("initrepo")) {
-			this.spawnCommandSync("git", ["init", "--quiet"], {
-				cwd: this.destinationPath()
-			});
-			this.spawnCommandSync("git", ["add", "."], {
-				cwd: this.destinationPath()
-			});
-			this.spawnCommandSync("git", ["commit", "--quiet", "--allow-empty", "-m", "Initial commit"], {
-				cwd: this.destinationPath()
-			});
+			// a failing git command (e.g. git not installed or no git user identity configured)
+			// must not fail the generator: the project itself has already been created successfully
+			try {
+				this.spawnCommandSync("git", ["init", "--quiet"], {
+					cwd: this.destinationPath()
+				});
+				this.spawnCommandSync("git", ["add", "."], {
+					cwd: this.destinationPath()
+				});
+			} catch (e) {
+				this.log(chalk.yellow(`⚠  The git repository could not be initialized (${e.shortMessage || e.message}). The project has been created nevertheless.`));
+				return;
+			}
+			try {
+				this.spawnCommandSync("git", ["commit", "--quiet", "--allow-empty", "-m", "Initial commit"], {
+					cwd: this.destinationPath()
+				});
+			} catch (e) {
+				this.log(
+					chalk.yellow(
+						`⚠  The git repository has been initialized, but the initial commit could not be created (${e.shortMessage || e.message}).\n` +
+							"   This usually means that no git user identity is configured. The project has been created nevertheless.\n" +
+							'   To create the commit, run: git config --global user.name "Your Name" && git config --global user.email "you@example.com" && git commit -m "Initial commit"'
+					)
+				);
+			}
 		}
 	}
 }
