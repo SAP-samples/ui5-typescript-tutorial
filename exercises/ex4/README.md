@@ -22,7 +22,7 @@ First you need to install the NPM package providing both `ui5-tooling-modules` e
 npm install ui5-tooling-modules --save-dev
 ```
 
-Afterwards, you need to enhance the `ui5.yaml` file and add the `ui5-tooling-modules-task` as the **first** custom task to the `builder` > `customTasks` section. Then, add the `ui5-tooling-modules-middleware` as the **first** custom middleware to the `server` > `customMiddleware` section. The order of the tooling extensions matters. The processing order of the tooling extensions added after a task or a middleware is reverse.
+Afterwards, you need to enhance the `ui5.yaml` file and add the `ui5-tooling-modules-task` as the **first** custom task to the `builder` > `customTasks` section. Then, add the `ui5-tooling-modules-middleware` as the **first** custom middleware to the `server` > `customMiddleware` section. The order of the tooling extensions matters: when several extensions refer to the same task (`afterTask`) or middleware (`afterMiddleware`), each one is inserted directly after it, so they are executed in *reverse* order of their listing. Listing the `ui5-tooling-modules` extensions first therefore makes them run *after* the `ui5-tooling-transpile` extensions, so they work on the already transpiled JavaScript code, in which they detect the imported NPM packages.
 
 > :warning: **Remark:**
 > Make absolutely sure the indentation is correct! It needs to be like for the previous items!
@@ -116,7 +116,11 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 
 	> :warning: If you have already loaded the library through the development server before creating this file, stop the development server and delete the `.ui5-tooling-modules` cache folder in the project root. Otherwise the development server keeps serving the library bundled with the default polyfill.
 
+	> :information_source: Don't be misled if searching a location seems to work even without this file: Nominatim tells browsers to use `https:` for the next minutes after each `https:` request (via the "HSTS" mechanism), and as long as the browser remembers this, it silently upgrades the `http:` requests itself. Without the file, searching then fails again later, e.g. in a new browser session.
+
 	Now you can verify whether the custom middleware works fine or not by running the development server with `npm start` (re-start it, if it was already running before the above changes!) and trying to open the nominatim-client file from [http://localhost:8080/resources/nominatim-client.js](http://localhost:8080/resources/nominatim-client.js). You should see a tiny UI5 module definition (`sap.ui.define(...)`) which forwards to `com/myorg/myapp/thirdparty/nominatim-client` - because of the `addToNamespace` option the actual library is provided inside the application namespace. Opening [http://localhost:8080/thirdparty/nominatim-client.js](http://localhost:8080/thirdparty/nominatim-client.js) shows the code of the library, nicely wrapped in a `sap.ui.define(...)` statement for a UI5-compatible module definition.
+
+	> :information_source: As the library is requested directly here (and not yet imported by any application code), the development server logs a warning like *"Including module "nominatim-client" to bundle which has been requested dynamically! ... (please check your dependencies of your package.json ...)"*. As `nominatim-client` is correctly listed in the `dependencies` section, you can ignore this warning.
 
 	> Actually, the "Open Meteo" weather service would also allow sending a place name instead of coordinates, but we want to show how to use other libraries.
 
@@ -125,7 +129,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 	Therefore, in `webapp/index-cdn.html`, in addition to the application resourceRoots, add the following setting: `"nominatim-client": "./resources/nominatim-client"`. As result this section should look as follows:
 
 	```
-			data-sap-ui-resourceroots='{
+			data-sap-ui-resource-roots='{
 				"com.myorg.myapp": "./",
 				"nominatim-client": "./resources/nominatim-client"
 			}'
@@ -133,7 +137,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 
 	Make sure to get all the quotes and commas right!
 
-	> :warning: The `resourceRoots` are only necessary in the development scenario. With the option `addToNamespace` the `resourceRoots` mapping isn't necessary anymore but as the NPM package is available under a different namespace the mapping doesn't really hurt.
+	> :information_source: This mapping is only needed during development: the built application (`npm run build`) does not need it, as thanks to the `addToNamespace` option, the build changes the module name of the library to `com/myorg/myapp/thirdparty/nominatim-client`, which is loaded from the application itself. There, the mapping does not hurt either.
 
 
 ## Exercise 4.3 - Using `nominatim-client` in the Controller
@@ -180,6 +184,8 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 			});
 		}
 	```
+
+	> :information_source: The Nominatim [usage policy](https://operations.osmfoundation.org/policies/nominatim/) requires applications to identify themselves. Note that browsers do not allow web pages to set the `User-Agent` and `Referer` request headers - they always send their own values, so in the browser the `useragent` and `referer` options have no effect. The `Referer` header automatically sent by the browser identifies the website (origin) making the request. In productive applications with many users, you should not use the free public Nominatim service directly, but e.g. run your own instance or use a commercial provider.
 
 	The results are - as the editor shows on hovering - also nicely typed and of type `Nominatim.SearchResultItem[]`. The structure of this type can be inspected in detail in `node_modules/nominatim-client/index.d.ts`. We are interested in the resolved coordinates `lat`/`lon` and the place name belonging to them: `display_name`. As an array of such results is returned, we blindly use the first entry, which should be the most likely hit, or display a message box when the result is empty.
 

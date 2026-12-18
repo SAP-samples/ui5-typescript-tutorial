@@ -63,7 +63,7 @@ After completing these steps you will have created a custom control in TypeScrip
 
 	Also note that, as nothing else is imported from the `sap/ui/core/Element` module, TypeScript's `import type` statement can be used, which leaves zero footprint at runtime and is meant for pure type imports.
 
-	> :warning: **Remark:** There is a TypeScript error for `control.getDirection()`, but you'll deal with it later.
+	> :warning: **Remark:** There is a TypeScript error for `control.getDirection()` (and `npm run lint` reports *"Unsafe call of a type that could not be resolved"* for it), but you'll deal with it later.
 
 ## Exercise 5.2 - Use the New Control in the UI
 

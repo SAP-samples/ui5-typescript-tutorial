@@ -53,7 +53,7 @@ After completing this section, the view will have an input field for entering th
 	import { InputBase$ChangeEvent } from "sap/m/InputBase";
 	```
 
-	> :warning: **Remark:** Make sure not to accidentally use `Input$ChangeEvent` from the `sap/ui/webc/main/Input` control!
+	> :warning: **Remark:** When using the SAPUI5 type definitions (`@sapui5/types`), make sure not to accidentally use `Input$ChangeEvent` from the deprecated `sap/ui/webc/main/Input` control! The OpenUI5 type definitions used in this tutorial no longer contain the `sap.ui.webc` libraries.
 
 	> :warning: **Remark:** If you are not interested in using parameters from the specific type of event, you could also use the base class `Event`. But be careful to pick the correct `Event` class, as also types for the browser's DOM API are available!
 	<img src="images/wrong_event.png" width="1457"> 

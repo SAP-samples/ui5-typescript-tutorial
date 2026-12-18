@@ -49,7 +49,7 @@ After completing this step, a model for storing weather data will be created. Th
 
 1.	In the file `webapp/controller/Main.controller.ts`, delete the `public sayHello() ...` method and at its previous location instead create the `onInit` method to execute code when the controller is instantiated. 
 
-	> :information_source: The unit test in `webapp/test/unit/controller/Main.qunit.ts` checks for the `sayHello` method, so after removing it, the editor shows a TypeScript error in that test file and the tests fail. Just ignore this for now - you will adapt the tests in [Exercise 6](../ex6/README.md).
+	> :information_source: The unit test in `webapp/test/unit/controller/Main.qunit.ts` checks for the `sayHello` method, so after removing it, the editor shows a TypeScript error in that test file and the tests fail. The integration test (OPA) in `webapp/test/integration` will fail as well after the next steps, as it presses the "Say Hello" button, which you will remove from the view. Just ignore this for now - you will adapt the tests in [Exercise 6](../ex6/README.md).
 
 	In the end, the method should look like this:
 	```ts

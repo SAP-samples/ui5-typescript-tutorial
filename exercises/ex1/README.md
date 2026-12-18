@@ -26,13 +26,17 @@ Now Yeoman will ask you several questions necessary to create your application. 
 ? Would you like to initialize a local git repository for the application? Yes
 ```
 
+For the author, the generator proposes the name from your git configuration. If none is configured, it proposes `UI5 Developer` - you can type your name or just confirm.
+
 For the view syntax, make sure to choose `XML` (the default): the alternative `TSX` syntax for writing views in TypeScript is still in incubation and not covered by this tutorial.
 
 The sample sources of this tutorial use UI5 version 1.148.11, a patch of the long-term maintenance version 1.148. The generator proposes the highest available version, which is usually newer than that. Using it is fine: the tutorial works the same way.
 
-> :information_source: When you compare your project with the sample sources, the UI5 version is the main expected difference. It appears in `ui5.yaml`, `ui5-dist.yaml` and `ui5-coverage.yaml` (`framework` > `version`), in `webapp/manifest.json` (`minUI5Version`), in `package.json` (the version of the `@openui5/types` dev dependency), and in the CDN URL in `webapp/index-cdn.html` (see below). Apart from that, the author name and the exact versions recorded in `package-lock.json`, your project should look the same as the [sample sources](com.myorg.myapp).
+> :information_source: When you compare your project with the sample sources, the UI5 version is the main expected difference. It appears in `ui5.yaml`, `ui5-dist.yaml` and `ui5-coverage.yaml` (`framework` > `version`), in `webapp/manifest.json` (`minUI5Version`), in `package.json` (the version of the `@openui5/types` dev dependency), in the CDN URL in `webapp/index-cdn.html` (see below), and in the generator settings stored in `.yo-rc.json`. Apart from that, the author name and the exact versions recorded in `package-lock.json`, your project should look the same as the [sample sources](com.myorg.myapp).
 
 After answering all questions, Yeoman runs `npm install` in the application directory. This can take a while.
+
+> :information_source: At the end, `npm install` usually reports a number of "vulnerabilities" in the installed packages. These are found in the development tooling (not in the application code delivered to the browser) and you can ignore them for this tutorial. Do not run `npm audit fix --force`, as it may install incompatible versions of the tooling.
 
 ## Exercise 1.2 - Open Your Application and Understand its Structure
 
@@ -129,6 +133,8 @@ When you add the `--watch` option, the UI5 Test Runner keeps running after the t
 ```sh
 npm run test-runner -- --watch
 ```
+
+> :warning: Saving a file *while* a test run is still in progress can make the UI5 Test Runner hang (it then reports errors like `BROWSER_SCREENSHOT_FAILED` and no longer re-runs the tests). In this case, stop it with `Ctrl+C` and start it again.
 
 Or just open [http://localhost:8080/test/testsuite.qunit.html](http://localhost:8080/test/testsuite.qunit.html) in your browser while `npm start` is running and click one of the listed test pages (or "Run All"), to see the tests running and what the OPA integration test is doing in the app. Thanks to the live reload of the development server, an open test page re-runs the tests whenever you save a change.
 

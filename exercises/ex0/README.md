@@ -10,7 +10,7 @@ Next to [Node.js](https://nodejs.org/de/download) you need to install [Yeoman](h
 npm install -g yo generator-easy-ui5
 ```
 
-> :information_source: Recent npm versions no longer run the install scripts of packages by default and print a warning like `npm warn install-scripts ... Run npm install -g --allow-scripts=generator-easy-ui5,yo ...`. You can ignore this warning: the only skipped script of these packages runs a diagnosis of the Yeoman setup, which is not needed for this tutorial.
+> :information_source: Recent npm versions no longer run the install scripts of packages by default and print a warning like `npm warn install-scripts 1 package has install scripts not yet covered by allowScripts: yo@... (postinstall: yodoctor)`. You can ignore this warning: the skipped script only runs a diagnosis of the Yeoman setup, which is not needed for this tutorial.
 
 Please verify your installation to see if Yeoman has been installed correctly and the Easy UI5 Generator is available by executing the following command in your console:
 
@@ -24,6 +24,15 @@ To verify the version of the installed generator-easy-ui5 you can run the follow
 
 ```sh
 npm list -g "generator-easy-ui5"
+```
+
+## Optional: Configure Git
+
+The generator used in the next exercise initializes a local git repository for the new application and creates an initial commit. If you have never used git on your machine, configure your name and email address first, so this commit can be created (otherwise the generator just prints a hint and the repository is left without a commit):
+
+```sh
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
 ```
 
 ## Summary
