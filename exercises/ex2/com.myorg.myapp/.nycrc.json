@@ -2,6 +2,7 @@
     "all": true,
     "sourceMap": false,
     "exclude": [
-        "**/test/**/*.ts"
+        "**/test/**/*.ts",
+        "**/*.d.ts"
     ]
 }
