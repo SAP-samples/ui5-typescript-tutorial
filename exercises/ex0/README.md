@@ -28,7 +28,9 @@ npm list -g "generator-easy-ui5"
 
 ## Optional: Configure Git
 
-The generator used in the next exercise initializes a local git repository for the new application and creates an initial commit. If you have never used git on your machine, configure your name and email address first, so this commit can be created (otherwise the generator just prints a hint and the repository is left without a commit):
+The generator used in the next exercise initializes a local git repository for the new application and creates an initial commit. If you have never used git on your machine, configure your name and email address first, so this commit can be created (otherwise the generator just prints a hint and the repository is left without a commit). Git itself is not needed for this tutorial: if it is not installed, the generator skips the repository with a warning.
+
+To configure your name and email address:
 
 ```sh
 git config --global user.name "Your Name"

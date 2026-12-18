@@ -83,40 +83,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 	npm install nominatim-client
 	```
 
-2. Before using the library, one more preparation step is needed to make `nominatim-client` work reliably in the browser.
-
-	> :information_source: **Note:** This step was added in the 12/2026 update of the tutorial. When the tutorial was originally created, the problem described here did not exist yet: the Nominatim service could be called the way the library does it without any issues.
-
-	`nominatim-client` is actually written for Node.js: it uses the Node.js built-in module `https` to send its requests. Browsers do not have such built-in modules, so `ui5-tooling-modules` replaces them with browser-compatible implementations (so-called *polyfills*) when bundling the library. The default polyfill for `https`, however, is the same as the one for `http` and does not enforce the `https:` protocol - it simply uses the protocol of the current page. As the app runs on `http://localhost:8080` during development, the library ends up calling `http://nominatim.openstreetmap.org`. Nowadays the Nominatim service answers such requests with a redirect to `https://`, which the browser blocks for security reasons (the redirect response lacks the required [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) header). As a result, searching for a location would fail.
-
-	Fortunately, `ui5-tooling-modules` allows overriding the polyfill for any Node.js built-in module: a file `_polyfill-overrides_/<module name>.js` in the project root is used instead of the default polyfill. So create a new directory `_polyfill-overrides_` in the project root (next to `package.json`, *not* inside `webapp`) and in there a file `https.js` with the following content, which reuses the `http` polyfill, but always uses the `https:` protocol:
-
-	```js
-	// Browser replacement for the Node.js "https" module, used by ui5-tooling-modules when bundling.
-	// The default replacement treats "https" like "http" and requests the page's protocol,
-	// so on http://localhost the request would go to http:// - this override enforces https:.
-	import http from "http";
-
-	export function request(options, callback) {
-		return http.request(Object.assign({ protocol: "https:" }, options), callback);
-	}
-
-	export function get(options, callback) {
-		const req = request(options, callback);
-		req.end();
-		return req;
-	}
-
-	export default Object.assign({}, http, { request, get });
-	```
-
-	> :bulb: This is a good example of the limits mentioned at the beginning of this exercise: libraries written for Node.js may work in the browser thanks to polyfills, but sometimes need a little help.
-
-	As the polyfills are applied when the library is bundled, create this file *before* the library is loaded for the first time.
-
-	> :warning: If you have already loaded the library through the development server before creating this file, stop the development server and delete the `.ui5-tooling-modules` cache folder in the project root. Otherwise the development server keeps serving the library bundled with the default polyfill.
-
-	> :information_source: Don't be misled if searching a location seems to work even without this file: Nominatim tells browsers to use `https:` for the next minutes after each `https:` request (via the "HSTS" mechanism), and as long as the browser remembers this, it silently upgrades the `http:` requests itself. Without the file, searching then fails again later, e.g. in a new browser session.
+	> :information_source: `nominatim-client` is written for Node.js and uses the built-in module `https`, which `ui5-tooling-modules` replaces with a browser-compatible implementation (a *polyfill*). This requires `ui5-tooling-modules` 3.43.3 or newer: older versions send the requests via `http:` when the app runs on `http://localhost`, so searching a location fails.
 
 	Now you can verify whether the custom middleware works fine or not by running the development server with `npm start` (re-start it, if it was already running before the above changes!) and trying to open the nominatim-client file from [http://localhost:8080/resources/nominatim-client.js](http://localhost:8080/resources/nominatim-client.js). You should see a tiny UI5 module definition (`sap.ui.define(...)`) which forwards to `com/myorg/myapp/thirdparty/nominatim-client` - because of the `addToNamespace` option the actual library is provided inside the application namespace. Opening [http://localhost:8080/thirdparty/nominatim-client.js](http://localhost:8080/thirdparty/nominatim-client.js) shows the code of the library, nicely wrapped in a `sap.ui.define(...)` statement for a UI5-compatible module definition.
 
@@ -124,7 +91,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 
 	> Actually, the "Open Meteo" weather service would also allow sending a place name instead of coordinates, but we want to show how to use other libraries.
 
-3. While this works well when loading UI5 from localhost, it will fail when loading UI5 from the CDN in `index-cdn.html` (e.g. from `https://sdk.openui5.org/1.148/resources/sap-ui-core.js` in the sample sources): as always, UI5 resolves modules by default relatively to UI5 itself, so it tries to load Nominatim from the CDN as well (e.g. `https://sdk.openui5.org/1.148/resources/nominatim-client.js`), which of course does not exist.
+2. While this works well when loading UI5 from localhost, it will fail when loading UI5 from the CDN in `index-cdn.html` (e.g. from `https://sdk.openui5.org/1.148/resources/sap-ui-core.js` in the sample sources): as always, UI5 resolves modules by default relatively to UI5 itself, so it tries to load Nominatim from the CDN as well (e.g. `https://sdk.openui5.org/1.148/resources/nominatim-client.js`), which of course does not exist.
 
 	Therefore, in `webapp/index-cdn.html`, in addition to the application resourceRoots, add the following setting: `"nominatim-client": "./resources/nominatim-client"`. As result this section should look as follows:
 
