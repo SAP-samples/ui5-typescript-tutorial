@@ -10,7 +10,7 @@ Next to [Node.js](https://nodejs.org/de/download) you need to install [Yeoman](h
 npm install -g yo generator-easy-ui5
 ```
 
-> :information_source: Recent npm versions no longer run the install scripts of packages by default and print a warning like `npm warn install-scripts 1 package has install scripts not yet covered by allowScripts: yo@... (postinstall: yodoctor)`. You can ignore this warning: the skipped script only runs a diagnosis of the Yeoman setup, which is not needed for this tutorial.
+> :information_source: npm does not run the install scripts of packages by default and prints a warning like `npm warn install-scripts 1 package has install scripts not yet covered by allowScripts: yo@... (postinstall: yodoctor)`. You can ignore this warning: the skipped script only runs a diagnosis of the Yeoman setup, which is not needed for this tutorial.
 
 Please verify your installation to see if Yeoman has been installed correctly and the Easy UI5 Generator is available by executing the following command in your console:
 

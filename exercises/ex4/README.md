@@ -83,7 +83,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 	npm install nominatim-client
 	```
 
-	> :information_source: `nominatim-client` is written for Node.js and uses the built-in module `https`, which `ui5-tooling-modules` replaces with a browser-compatible implementation (a *polyfill*). This requires `ui5-tooling-modules` 3.43.3 or newer: older versions send the requests via `http:` when the app runs on `http://localhost`, so searching a location fails.
+	> :information_source: `nominatim-client` is written for Node.js and uses the built-in module `https`, which `ui5-tooling-modules` replaces with a browser-compatible implementation (a *polyfill*). This requires `ui5-tooling-modules` 3.43.3 or newer.
 
 	Now you can verify whether the custom middleware works fine or not by running the development server with `npm start` (re-start it, if it was already running before the above changes!) and trying to open the nominatim-client file from [http://localhost:8080/resources/nominatim-client.js](http://localhost:8080/resources/nominatim-client.js). You should see a tiny UI5 module definition (`sap.ui.define(...)`) which forwards to `com/myorg/myapp/thirdparty/nominatim-client` - because of the `addToNamespace` option the actual library is provided inside the application namespace. Opening [http://localhost:8080/thirdparty/nominatim-client.js](http://localhost:8080/thirdparty/nominatim-client.js) shows the code of the library, nicely wrapped in a `sap.ui.define(...)` statement for a UI5-compatible module definition.
 
