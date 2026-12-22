@@ -2,14 +2,22 @@ sap.ui.define([], function () {
   "use strict";
 
   var __exports = {
-    name: "Unit test suite for the UI5 Application: com.myorg.myapp",
+    name: "QUnit test suite for the UI5 Application: com.myorg.myapp",
     defaults: {
       page: "ui5://test-resources/com/myorg/myapp/Test.qunit.html?testsuite={suite}&test={name}",
       qunit: {
         version: 2
       },
+      sinon: {
+        version: 4
+      },
       ui5: {
+        language: "EN",
         theme: "sap_horizon"
+      },
+      coverage: {
+        only: ["com/myorg/myapp/"],
+        never: ["test-resources/com/myorg/myapp/"]
       },
       loader: {
         paths: {
@@ -19,10 +27,10 @@ sap.ui.define([], function () {
     },
     tests: {
       "unit/unitTests": {
-        title: "Unit tests for the UI5 Application: com.myorg.myapp"
+        title: "Unit tests for com.myorg.myapp"
       },
       "integration/opaTests": {
-        title: "Integration tests for the UI5 Application: com.myorg.myapp"
+        title: "Integration tests for com.myorg.myapp"
       }
     }
   };

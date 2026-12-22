@@ -1,1 +1,1 @@
-{"version":3,"file":"opaTests.qunit-dbg.js","names":[],"sourceRoot":"./","sources":["opaTests.qunit.ts"],"sourcesContent":["import \"./HelloJourney\";\n"],"mappings":"","ignoreList":[]}
+{"version":3,"file":"opaTests.qunit-dbg.js","names":[],"sourceRoot":"./","sources":["opaTests.qunit.ts"],"sourcesContent":["// import all your OPA journeys here\nimport \"./HelloJourney\";\n"],"mappings":"","ignoreList":[]}

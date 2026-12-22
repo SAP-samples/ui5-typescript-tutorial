@@ -2279,6 +2279,7 @@ sap.ui.define((function () { 'use strict';
       ctor.prototype.constructor = ctor;
     };
   }
+  var inherits$1 = inherits;
 
   var formatRegExp = /%[sdj%]/g;
   function format$1(f) {
@@ -3521,7 +3522,7 @@ sap.ui.define((function () { 'use strict';
   Readable.ReadableState = ReadableState;
 
   var debug = debuglog('stream');
-  inherits(Readable, EventEmitter);
+  inherits$1(Readable, EventEmitter);
 
   function prependListener(emitter, event, fn) {
     // Sadly this is not cacheable as some libraries bundle their own
@@ -4410,7 +4411,7 @@ sap.ui.define((function () { 'use strict';
   // the drain event emission and buffering.
 
   Writable.WritableState = WritableState;
-  inherits(Writable, EventEmitter);
+  inherits$1(Writable, EventEmitter);
 
   function nop() {}
 
@@ -4881,7 +4882,7 @@ sap.ui.define((function () { 'use strict';
     };
   }
 
-  inherits(Duplex, Readable);
+  inherits$1(Duplex, Readable);
 
   var keys = Object.keys(Writable.prototype);
   for (var v = 0; v < keys.length; v++) {
@@ -4961,7 +4962,7 @@ sap.ui.define((function () { 'use strict';
   // would be consumed, and then the rest would wait (un-transformed) until
   // the results of the previous transformed chunk were consumed.
 
-  inherits(Transform, Duplex);
+  inherits$1(Transform, Duplex);
 
   function TransformState(stream) {
     this.afterTransform = function (er, data) {
@@ -5088,7 +5089,7 @@ sap.ui.define((function () { 'use strict';
     return stream.push(null);
   }
 
-  inherits(PassThrough, Transform);
+  inherits$1(PassThrough, Transform);
   function PassThrough(options) {
     if (!(this instanceof PassThrough)) return new PassThrough(options);
 
@@ -5099,7 +5100,7 @@ sap.ui.define((function () { 'use strict';
     cb(null, chunk);
   };
 
-  inherits(Stream, EventEmitter);
+  inherits$1(Stream, EventEmitter);
   Stream.Readable = Readable;
   Stream.Writable = Writable;
   Stream.Duplex = Duplex;
@@ -5292,7 +5293,7 @@ sap.ui.define((function () { 'use strict';
     }
   }
 
-  inherits(IncomingMessage, Readable);
+  inherits$1(IncomingMessage, Readable);
 
   IncomingMessage.prototype._read = function() {};
 
@@ -5458,7 +5459,7 @@ sap.ui.define((function () { 'use strict';
     });
   }
 
-  inherits(ClientRequest, Writable);
+  inherits$1(ClientRequest, Writable);
   // Taken from http://www.w3.org/TR/XMLHttpRequest/#the-setrequestheader%28%29-method
   var unsafeHeaders = [
     'accept-charset',
@@ -6932,20 +6933,19 @@ sap.ui.define((function () { 'use strict';
     STATUS_CODES
   };
 
-  // Browser replacement for the Node.js "https" module, used by ui5-tooling-modules when bundling.
-  // The default replacement treats "https" like "http" and requests the page's protocol,
-  // so on http://localhost the request would go to http:// - this override enforces https:.
-
   function request(options, callback) {
+  	if (typeof options === "string") {
+  		options = urlParse(options);
+  	} else if (options instanceof URL) {
+  		options = urlParse(options.href);
+  	}
   	return http.request(Object.assign({ protocol: "https:" }, options), callback);
   }
-
   function get(options, callback) {
   	const req = request(options, callback);
   	req.end();
   	return req;
   }
-
   var e = Object.assign({}, http, { request, get });
 
   /* nominatim-client v3.2.1 (c) Sébastien Demanou - MIT */

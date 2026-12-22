@@ -5,12 +5,10 @@ sap.ui.define(["sap/ui/core/UIComponent", "./model/models", "sap/ui/Device"], fu
     return obj && obj.__esModule && typeof obj.default !== "undefined" ? obj.default : obj;
   }
   const models = _interopRequireDefault(__models);
-  /**
-   * @namespace com.myorg.myapp
-   */
   const Component = UIComponent.extend("com.myorg.myapp.Component", {
     metadata: {
-      manifest: "json"
+      manifest: "json",
+      interfaces: ["sap.ui.core.IAsyncContentCreation"]
     },
     init: function _init() {
       // call the base component's init function

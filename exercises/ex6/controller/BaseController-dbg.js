@@ -1,9 +1,6 @@
 sap.ui.define(["sap/ui/core/mvc/Controller", "sap/ui/core/UIComponent", "sap/ui/core/routing/History"], function (Controller, UIComponent, History) {
   "use strict";
 
-  /**
-   * @namespace com.myorg.myapp.controller
-   */
   const BaseController = Controller.extend("com.myorg.myapp.controller.BaseController", {
     /**
      * Convenience method for accessing the component of the controller's view.
@@ -21,7 +18,7 @@ sap.ui.define(["sap/ui/core/mvc/Controller", "sap/ui/core/UIComponent", "sap/ui/
     },
     /**
      * Convenience method for getting the i18n resource bundle of the component.
-     * @returns The i18n resource bundle of the component
+     * @returns {Promise<sap.base.i18n.ResourceBundle>} The i18n resource bundle of the component
      */
     getResourceBundle: function _getResourceBundle() {
       const oModel = this.getOwnerComponent().getModel("i18n");
