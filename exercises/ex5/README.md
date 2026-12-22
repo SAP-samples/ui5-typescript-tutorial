@@ -121,7 +121,7 @@ To use this tool:
 	>
 	> If you do so, add the same setting to the `ui5-tooling-transpile-middleware` configuration in `ui5-coverage.yaml` (next to `coverage: true`), as the interface generator also runs while the tests are executed. Otherwise each test run regenerates the file with less JSDoc.
 
-3.  To complete the setup of the generated interface, the control class needs to declare its constructors, in order to make TypeScript aware of the possible constructor settings. The interface generator cannot do this on its own, as it does not touch your source files. So add the following block into the `WindDirection` class body in the file `webapp/control/WindDirection.ts`:
+3.  To complete the setup of the generated interface, the control class needs to declare its constructors, in order to make TypeScript aware of the possible constructor settings. The interface generator cannot do this on its own, as it does not touch your source files. So add the following block at the beginning of the `WindDirection` class body (right after `export default class WindDirection extends Control {`, before the `metadata`) in the file `webapp/control/WindDirection.ts`:
 
 	```ts
 	// The following three lines were generated and should remain as-is to make TypeScript aware of the constructor signatures
@@ -132,14 +132,7 @@ To use this tool:
 
 	The `$WindDirectionSettings` type used here is defined in the generated file. When running the interface generator manually, it prints exactly this block for every control class which is missing it.
 
-	> :information_source: When the interface generator runs inside the development server, it only reports errors by default, so this hint does not appear in the console. To see it (and the other messages of the interface generator), you can enable the `debug` option of the `ui5-tooling-transpile-middleware` in `ui5.yaml`:
-	>
-	> ```yaml
-	>     - name: ui5-tooling-transpile-middleware
-	>       afterMiddleware: compression
-	>       configuration:
-	>         debug: true
-	> ```
+	> :information_source: The interface generator running inside the development server also prints this hint to the console of `npm start`, so you can copy the block from there.
 
 	This provides the constructors and the structure of the constructor settings object. As result, the constructor signatures with and without control ID are available. Furthermore, TypeScript checks the settings you give in the constructor and suggests the available ones, like the `direction` property.
 

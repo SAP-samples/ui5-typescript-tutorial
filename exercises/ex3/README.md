@@ -19,7 +19,7 @@ After completing this section, the view will have an input field for entering th
 
 	> This will be useful for verifying that the entered location has been interpreted correctly: the user enters a location as text, but this text will be converted to geographic coordinates before querying the weather service. As there might be multiple places with the same name, the actually resolved coordinates might not be the intended ones, but the returned location description should make such cases easy to detect.
 
-## Exercise 3.2 - Let the Controller React on Location Input by Fetching new Weather Data and Updating the View
+## Exercise 3.2 - Let the Controller React on Location Input
 
 1. In the `webapp/controller/Main.controller.ts` file, implement the event handler which will be called when the value in the Input has changed. Insert the following method inside the `Main` class body, e.g. after the `loadWeatherData` method.
 	```ts

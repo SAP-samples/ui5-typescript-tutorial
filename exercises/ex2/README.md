@@ -64,7 +64,7 @@ After completing this step, a model for storing weather data will be created. Th
 	<img src="images/create_onInit.png" width="634">
 
 	The editor knows that all Controllers have an `onInit` method and not only suggests to add it, but also shows its signature right away. Once the method is inserted, you can hover over its name to see the full documentation. You will not accidentally name the method `init()` anymore and you don't need to type all the braces - just accept the suggestion and you get the method body for free:
-	```js
+	```ts
 		onInit(): void | undefined {
 			
 		}
@@ -297,7 +297,7 @@ After completing the following steps, the main view will display the current wea
 	```yaml
 	- name: sap.ui.layout
 	```
-	> :warning: **Remark:** the same can be achieved using the UI5 tooling by executing `npx ui5 add sap.ui.layout`
+	> :warning: **Remark:** the same can be achieved using the UI5 tooling by executing `npx ui5 add sap.ui.layout`. This command only changes `ui5.yaml`, though - for the other configuration files described below, edit them manually (or, for `ui5-coverage.yaml`, run `npx ui5 add --config ui5-coverage.yaml sap.ui.layout`).
 
 	Do the same in the files `ui5-dist.yaml` (used for running the built app) and `ui5-coverage.yaml` (used for running the tests) and make sure for all of them that the indentation is correct.
 

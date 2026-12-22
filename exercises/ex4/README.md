@@ -75,7 +75,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 
 > :tada: **NEW**: previously, there was more configuration required for `ui5-tooling-modules`; this has been simplified in the first half of 2023.
 
-## Exercise 4.2 - Adding/Testing the NPM package `nominatim_client`
+## Exercise 4.2 - Adding/Testing the NPM package `nominatim-client`
 
 1. A free resolution of place names to coordinates is offered by the "Nominatim" service of [OpenStreetMap (OSM)](http://openstreetmap.org/). One of the JavaScript clients for this service is the [nominatim-client](https://www.npmjs.com/package/nominatim-client). So now install this NPM package as (runtime) dependency. Make sure to *not* install it as dev dependency: `ui5-tooling-modules` only bundles packages listed in the `dependencies` section of `package.json` into the built application, as dev dependencies are by definition only needed at development time.
 
@@ -85,7 +85,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 
 	> :information_source: `nominatim-client` is written for Node.js and uses the built-in module `https`, which `ui5-tooling-modules` replaces with a browser-compatible implementation (a *polyfill*). This requires `ui5-tooling-modules` 3.43.3 or newer.
 
-	Now you can verify whether the custom middleware works fine or not by running the development server with `npm start` (re-start it, if it was already running before the above changes!) and trying to open the nominatim-client file from [http://localhost:8080/resources/nominatim-client.js](http://localhost:8080/resources/nominatim-client.js). You should see a tiny UI5 module definition (`sap.ui.define(...)`) which forwards to `com/myorg/myapp/thirdparty/nominatim-client` - because of the `addToNamespace` option the actual library is provided inside the application namespace. Opening [http://localhost:8080/thirdparty/nominatim-client.js](http://localhost:8080/thirdparty/nominatim-client.js) shows the code of the library, nicely wrapped in a `sap.ui.define(...)` statement for a UI5-compatible module definition.
+	Now you can verify whether the custom middleware works fine or not by running the development server with `npm start` (re-start it, if it was already running before the above changes!) and trying to open the nominatim-client file from [http://localhost:8080/resources/nominatim-client.js](http://localhost:8080/resources/nominatim-client.js). You should see a tiny UI5 module definition (`sap.ui.define(...)`) which forwards to `com/myorg/myapp/thirdparty/nominatim-client` - the development server provides the actual library inside the application namespace, like the build does with the `addToNamespace` option configured above (for the `ui5-tooling-modules-middleware`, this option is enabled by default, so it does not need to be configured there). Opening [http://localhost:8080/thirdparty/nominatim-client.js](http://localhost:8080/thirdparty/nominatim-client.js) shows the code of the library, nicely wrapped in a `sap.ui.define(...)` statement for a UI5-compatible module definition.
 
 	> :information_source: As the library is requested directly here (and not yet imported by any application code), the development server logs a warning like *"Including module "nominatim-client" to bundle which has been requested dynamically! ... (please check your dependencies of your package.json ...)"*. As `nominatim-client` is correctly listed in the `dependencies` section, you can ignore this warning.
 
@@ -193,7 +193,7 @@ Now we are able to consume front-end NPM packages directly from `node_modules` a
 	```
 
 
-Now, when entering a different location, like "Palo Alto", in the input field and pressing *Enter*, the weather data for Palo Alto is loaded and the place name "*Palo Alto, Santa Clara County, Kalifornien, Vereinigte Staaten von Amerika*" is displayed, reassuring you that the correct Palo Alto is being used.
+Now, when entering a different location, like "Palo Alto", in the input field and pressing *Enter*, the weather data for Palo Alto is loaded and the place name "*Palo Alto, Santa Clara County, Kalifornien, Vereinigte Staaten von Amerika*" (depending on your locale) is displayed, reassuring you that the correct Palo Alto is being used.
 
 ![Resulting app after exercise 4](images/ex4.png)
 

@@ -198,9 +198,9 @@ QUnit.test("Properties", function (assert) {
 });
 ```
 
-This QUnit test above creates a new instance of the `WindDirection` field and validates whether the direction is set properly.
+This QUnit test above creates a new instance of the `WindDirection` control and validates whether the direction is set properly.
 
-4. Right after the import of the `WindDirection` field, before the `QUnit.module`, add the following code which creates a `UIArea` into which an instance of the `WindDirection` control can be rendered into:
+4. Right after the import of the `WindDirection` control, before the `QUnit.module`, add the following code which creates a `UIArea` into which an instance of the `WindDirection` control can be rendered into:
 
 ```ts
 // prepare DOM (create a location to place the custom control into)
@@ -268,4 +268,4 @@ For sure there is more to learn about TypeScript and more that happened in the p
 
 But you should now have a solid foundation of knowledge to continue the journey on your own.
 
-The result can also be downloaded as described in the exercises section of the tutorial's [README](../../README.md#exercises).
+The result can also be downloaded as described in the exercises section of the tutorial's [README](../../README.md#exercises---get-started).

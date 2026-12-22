@@ -1,10 +1,10 @@
 # Exercise 0 - Get Prepared
 
-To get started, you need to ensure that you have a recent [Node.js](https://nodejs.org/de/download) version (at least 22.22, recommended: an LTS version like 24.x or 26.x) installed on your machine.
+To get started, you need to ensure that you have a recent [Node.js](https://nodejs.org/en/download) version (at least 22.22, recommended: an LTS version like 24.x or 26.x) installed on your machine.
 
 ## Install Yeoman And Easy UI5
 
-Next to [Node.js](https://nodejs.org/de/download) you need to install [Yeoman](https://yeoman.io/) and the [Easy UI5 Generator](https://github.com/SAP/generator-easy-ui5). Both NPM packages will be installed globally by entering the following command in your console:
+Next to [Node.js](https://nodejs.org/en/download) you need to install [Yeoman](https://yeoman.io/) and the [Easy UI5 Generator](https://github.com/SAP/generator-easy-ui5). Both NPM packages will be installed globally by entering the following command in your console:
 
 ```sh
 npm install -g yo generator-easy-ui5
