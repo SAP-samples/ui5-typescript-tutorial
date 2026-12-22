@@ -8,7 +8,19 @@ This app demonstrates a TypeScript setup for developing UI5 applications. The ce
 
 **The template is inspired by the [`SAP-samples/ui5-typescript-helloworld`](https://github.com/SAP-samples/ui5-typescript-helloworld) project which also contains [a detailed step-by-step guide](https://github.com/SAP-samples/ui5-typescript-helloworld/blob/main/step-by-step.md). It explains how this setup is created and how all the bits and pieces fit together.**
 
-## Requirements
+<% if (viewType === "TSX") { %>
+
+## TSX views
+
+The views in `webapp/view/*.tsx` extend `sap/ui/core/mvc/View` and use `@ui5-community/jsx-runtime`, not React. JSX creates UI5 controls directly. The existing controllers, bindings, formatters, and view-local control IDs are retained.
+
+TypeScript's `jsx` and `jsxImportSource` options enable JSX typing. The shared `config-ui5-tooling-transpile` configuration in `ui5.yaml` enables the automatic JSX transform for both builds and the development server. `ui5-coverage.yaml` enables the same transform with coverage instrumentation. Keep `@babel/plugin-transform-react-jsx` on major version 7; no `.babelrc` is needed.
+
+If you workspace-link the runtime's TypeScript sources, add `transpileDependencies: true` alongside `transformJSX` in both YAML files' shared transpile configurations. This is not needed for the installed, prebuilt runtime package.
+
+The build includes `ui5.community.jsx.runtime`. For CDN deployment, deploy `dist/resources/ui5/community/jsx/runtime/` along with the app: `index-cdn.html` points the runtime's resource root to `./resources/ui5/community/jsx/runtime/`. Adjust that root if you deploy the runtime modules elsewhere.
+
+<% } %>## Requirements
 
 Either [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/) for dependency management.
 
@@ -32,7 +44,7 @@ npm start
 
 As shown in the terminal after executing this command, the app is then running on http://localhost:8080/index.html. A browser window with this URL should automatically open.
 
-(When using yarn, do `yarn start` instead.)
+(When using yarn, do `yarn start` instead. Also for all commands below, you can just replace `npm` by `yarn` in this case.)
 
 ## Debug the App
 
@@ -54,7 +66,7 @@ The result is placed into the `dist` folder. To start the generated package, jus
 npm run start:dist
 ```
 
-Note that `index.html` still loads the UI5 framework from the relative URL `resources/...`, which does not physically exist, but is only provided dynamically by the UI5 tooling. So for an actual deployment you should change this URL to either [the CDN](https://sdk.openui5.org/#/topic/2d3eb2f322ea4a82983c1c62a33ec4ae) or your local deployment of UI5.
+Note that `index.html` still loads the UI5 framework from the relative URL `resources/...`, which does not physically exist, but is only provided dynamically by the UI5 CLI. So for an actual deployment you should change this URL to either [the CDN](https://sdk.openui5.org/#/topic/2d3eb2f322ea4a82983c1c62a33ec4ae) or your local deployment of UI5.
 
 (When using yarn, do `yarn build` and `yarn start:dist` instead.)
 
@@ -78,7 +90,40 @@ With the self-contained build, the bootstrap URL in `index.html` has already bee
 
 (When using yarn, do `yarn build:opt` and `yarn start:dist` instead.)
 
-## Check the Code
+## Test the App
+
+### Run the Tests
+
+To run all tests, do:
+
+```sh
+npm test
+```
+
+This includes linting and running the unit and integration tests headless with code coverage, using [ui5-test-runner](https://www.npmjs.com/package/ui5-test-runner). It starts its own server with code instrumentation on port 8081 (`npm run start-coverage`), so it does not interfere with a development server you may have running via `npm start`. After the tests have completed, the task ends, so this can be used for automated tests in a continuous integration scenario. The coverage report can be found in `coverage/lcov-report/index.html`, the test report in `report/report.html`.
+
+The tests are executed in a Chrome browser controlled by [puppeteer](https://pptr.dev/). As this project disables npm install scripts (see `.npmrc`), the browser is not downloaded during `npm install`, but by the `test-browser` script, which is run automatically before the tests (it does nothing when the browser is already present).
+
+To run the tests against an already running server, use:
+
+- `npm run test-runner` while `npm start` is running (without coverage)
+- `npm run test-runner-coverage` while `npm run start-coverage` is running (with coverage)
+
+### Run Specific Tests Manually
+
+You can manually open test pages by running `npm start` and then opening one of the following URLs in your browser:
+<% if (lt1_124_0) { %>
+
+- Unit tests: http://localhost:8080/test/unit/unitTests.qunit.html
+- Integration tests: http://localhost:8080/test/integration/opaTests.qunit.html
+- Both kinds of tests: http://localhost:8080/test/testsuite.qunit.html
+  <% } else { %>
+- Unit tests: http://localhost:8080/test/Test.qunit.html?testsuite=test-resources/<%= appURI %>/testsuite.qunit&test=unit/unitTests
+- Integration tests: http://localhost:8080/test/Test.qunit.html?testsuite=test-resources/<%= appURI %>/testsuite.qunit&test=integration/opaTests
+- Both kinds of tests: http://localhost:8080/test-resources/sap/ui/qunit/testrunner.html?testpage=%2Ftest%2Ftestsuite.qunit.html&autostart=true
+  <% } %>
+
+### Check the Code
 
 Do the following to run a TypeScript check:
 
@@ -93,8 +138,6 @@ To lint the TypeScript code, do:
 ```sh
 npm run lint
 ```
-
-(Again, when using yarn, do `yarn ts-typecheck` and `yarn lint` instead.)
 
 ## License
 

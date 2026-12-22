@@ -2,12 +2,10 @@ import UIComponent from "sap/ui/core/UIComponent";
 import models from "./model/models";
 import Device from "sap/ui/Device";
 
-/**
- * @namespace com.myorg.myapp
- */
 export default class Component extends UIComponent {
 	public static metadata = {
 		manifest: "json",
+		interfaces: ["sap.ui.core.IAsyncContentCreation"]
 	};
 
 	private contentDensityClass: string;

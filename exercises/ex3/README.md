@@ -19,7 +19,7 @@ After completing this section, the view will have an input field for entering th
 
 	> This will be useful for verifying that the entered location has been interpreted correctly: the user enters a location as text, but this text will be converted to geographic coordinates before querying the weather service. As there might be multiple places with the same name, the actually resolved coordinates might not be the intended ones, but the returned location description should make such cases easy to detect.
 
-## Exercise 3.2 - Let the Controller React on Location Input by Fetching new Weather Data and Updating the View
+## Exercise 3.2 - Let the Controller React on Location Input
 
 1. In the `webapp/controller/Main.controller.ts` file, implement the event handler which will be called when the value in the Input has changed. Insert the following method inside the `Main` class body, e.g. after the `loadWeatherData` method.
 	```ts
@@ -27,7 +27,7 @@ After completing this section, the view will have an input field for entering th
 			const location = evt.getParameters().value;
 		}
 	```
-	The returned location will be handled in the next exercise. Until then, `npm run lint` reports a warning that `location` is assigned a value but never used - this is expected and will disappear in the next exercise.
+	The returned location will be handled in the next exercise. Until then, `npm run lint` reports an error that `location` is assigned a value but never used - this is expected and will disappear in the next exercise.
 
 2. Now a TypeScript error is displayed in the code editor: *"Parameter 'evt' implicitly has an 'any' type."*
 
@@ -53,7 +53,7 @@ After completing this section, the view will have an input field for entering th
 	import { InputBase$ChangeEvent } from "sap/m/InputBase";
 	```
 
-	> :warning: **Remark:** Make sure not to accidentally use `Input$ChangeEvent` from the `sap/ui/webc/main/Input` control!
+	> :warning: **Remark:** When using the SAPUI5 type definitions (`@sapui5/types`), make sure not to accidentally use `Input$ChangeEvent` from the deprecated `sap/ui/webc/main/Input` control! The OpenUI5 type definitions used in this tutorial do not contain the `sap.ui.webc` libraries.
 
 	> :warning: **Remark:** If you are not interested in using parameters from the specific type of event, you could also use the base class `Event`. But be careful to pick the correct `Event` class, as also types for the browser's DOM API are available!
 	<img src="images/wrong_event.png" width="1457"> 
@@ -83,6 +83,8 @@ After completing this section, the view will have an input field for entering th
 	```
 
 	> :tada: **NEW**: The possibility to use `.isA(...)` as type guard has been added in March 2023 in version 1.112.
+
+	If you have tried this code, comment it out (or remove it) again before continuing, and also remove the `Input` import if you have added it - like in the [sample sources](com.myorg.myapp/webapp/controller/Main.controller.ts). The rest of the tutorial uses the declarative event handler from the view, and the unused `location` variable in this example would otherwise make `npm run lint` (and thus `npm test`) fail until the end of the tutorial.
 
 
 The app now displays the additional input field and form field, but does not do anything visible yet when a location is entered.

@@ -1,0 +1,8 @@
+{
+    "all": true,
+    "sourceMap": false,
+    "exclude": [
+        "**/test/**/*.ts",
+        "**/*.d.ts"
+    ]
+}

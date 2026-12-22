@@ -53,9 +53,17 @@ QUnit.test("The Main controller class has all custom methods", function (assert)
 });
 ```
 
-2. You can also add more asserts, e.g. you want to add an assert for the availability of the `loadWeatherData` function.
+2. You can also add more asserts, e.g. you want to add an assert for the availability of the `loadWeatherData` function. As `assert.expect(...)` declares the number of expected assertions, increase it accordingly - otherwise the test fails with *"Expected 1 assertions, but 2 were run"*:
 
-Now you can validate whether the test execution works properly by starting the development server and the general test html page with the following command: `npm start -- -o test/testsuite.qunit.html`. By clicking on the field `unit/unitTests` you will reach the generic test page for unit tests. 
+```ts
+QUnit.test("The Main controller class has all custom methods", function (assert) {
+	assert.expect(2);
+	assert.strictEqual(typeof Main.prototype.locationChange, "function");
+	assert.strictEqual(typeof Main.prototype.loadWeatherData, "function");
+});
+```
+
+Now you can validate whether the test execution works properly by opening the general test page [http://localhost:8080/test/testsuite.qunit.html](http://localhost:8080/test/testsuite.qunit.html) in your browser while the development server is running (if it is not running, start it together with the test page: `npm start -- -o test/testsuite.qunit.html`). By clicking on the field `unit/unitTests` you will reach the generic test page for unit tests. 
 
 > :tada: **NEW**: This exercise shows how you can benefit from code completion for your QUnit test code.
 
@@ -138,45 +146,30 @@ opaTest("Should show location Heidelberg", function () {
 
 With the journey above, the application is started and the location *Heidelberg* is entered to the location input and then verifies whether the location `Heidelberg` has been loaded properly.
 
-Now you can validate whether the test execution works properly by starting the development server and the general test html page with the following command: `npm start -- -o test/testsuite.qunit.html`. By clicking on the field `integration/opaTests` you will reach the generic test page for integration tests. 
+> :information_source: For simplicity, this integration test uses the real Nominatim and Open-Meteo services, so it needs an internet connection and fails when one of the services is not available. In real projects, you would rather replace such backend calls with mock data in tests (e.g. by stubbing them with [Sinon.JS](https://sinonjs.org/), which is available in UI5 tests), to make the tests fast and reliable.
+
+Now you can validate whether the test execution works properly by opening the general test page [http://localhost:8080/test/testsuite.qunit.html](http://localhost:8080/test/testsuite.qunit.html) in your browser while the development server is running (if it is not running, start it together with the test page: `npm start -- -o test/testsuite.qunit.html`). By clicking on the field `integration/opaTests` you will reach the generic test page for integration tests. 
 
 > :tada: **NEW**: This exercise shows how you can define your page object with TypeScript and benefit from code completion for your OPA5 journey using the OPA5 test code and your page object.
 
-## Exercise 6.3 - Executing the tests using Karma
+## Exercise 6.3 - Executing the tests
 
-The tests can be executed either manually or in an automated way using Karma. The setup provides the following options:
+The tests can be executed either manually in the browser or in an automated way using the [UI5 Test Runner](https://www.npmjs.com/package/ui5-test-runner), which was already briefly introduced in [Exercise 1.4](../ex1/README.md#exercise-14---optional-running-the-tests). The setup provides the following options:
 
-1. *Manual execution*  using `npm start` and execute the tests by opening the [testsuite](http://localhost:8080/test/testsuite.qunit.html) in your browser (or as done in exercise 6.1 or 6.2 by directly opening the QUnit or the OPA5 testsuite)
-2. *Test-driven* development by running Karma in watch mode using `npm run karma` (which triggers the test each time a source file changes)
-3. *Headless testing* by running Karma either without coverage reporting using `npm run karma-ci` or with using `npm run karma-ci-cov`
+1. *Manual execution* using `npm start` and opening the [testsuite](http://localhost:8080/test/testsuite.qunit.html) in your browser (or, as done in exercise 6.1 or 6.2, directly opening the QUnit or the OPA5 test page). This is also suited for *test-driven* development: thanks to the live reload of the development server, an open test page re-runs the tests each time you save a source file.
+2. *Headless testing against the running development server* using `npm run test-runner` while `npm start` is running. This quickly runs all tests in a headless browser, but does not measure the code coverage. With `npm run test-runner -- --watch`, the tests are re-run whenever you save a source file, so this is also suited for test-driven development without having a browser window open. (If the watch mode hangs after you saved a file during a running test, restart it - see [Exercise 1.4](../ex1/README.md#exercise-14---optional-running-the-tests).)
+3. *Headless testing with code coverage* using `npm test`, which runs the linting and then the `test-ui5` script. It starts a separate development server with code instrumentation on port 8081, runs all tests, checks the code coverage and stops the server again. As it does not need anything else to be running, this is the option to use in continuous integration (CI) pipelines.
 
-Running the tests in *headless mode with coverage* (`npm run karma-ci-cov`) will create a coverage folder which includes different reports which are defined in the `karma-ci-cov.conf.js`:
+> :information_source: The steps of the third option can also be run separately: start the instrumented server with `npm run start-coverage` and, while it is running, execute the tests with `npm run test-runner-coverage`.
 
-```json
-  [...]
-    coverageReporter: {
-      dir: "coverage",
-      reporters: [
-        { type: "html", subdir: "report-html" },
-        { type: "cobertura", subdir: ".", file: "cobertura.txt" },
-        { type: "lcovonly", subdir: ".", file: "report-lcovonly.txt" },
-        { type: "text-summary" }
-      ]
-    }
-  [...]
-```
+The code coverage is measured in the following way:
+- `ui5-coverage.yaml` configures the `ui5-tooling-transpile-middleware` with `coverage: true`. With this setting, the TypeScript code is not only transpiled, but also *instrumented* (using [`babel-plugin-istanbul`](https://www.npmjs.com/package/babel-plugin-istanbul)), so the executed code is tracked while the tests are running.
+- `.nycrc.json` excludes the test code itself from the coverage report.
+- The UI5 Test Runner collects the coverage information from all test pages, creates the reports and checks the thresholds given in the `test-ui5` script in `package.json` (`-ccb 50 -ccf 50 -ccl 50 -ccs 50`: at least 50% of the branches, functions, lines and statements must be covered).
 
-To investigate the coverage of your TypeScript code, you can open the `coverage/report-html/index.html` in your default browser.
+After running `npm test`, the console shows a coverage summary per file. To investigate the coverage of your TypeScript code in detail, open `coverage/lcov-report/index.html` in your browser: as the instrumentation happens on the TypeScript sources, the report shows the original TypeScript code. The test results, including screenshots taken during the OPA5 tests, can be found in `report/report.html`.
 
-> :tada: **NEW**: Running code coverage for your application can be enabled easily by using the [`karma-ui5-transpile`](https://www.npmjs.com/package/karma-ui5-transpile) preprocessor. The configuration for coverage is already included in the template.
-
-```json
-  [...]
-    preprocessors: {
-      "webapp/**/*.ts": ["ui5-transpile"]
-    },
-  [...]
-```
+> :tada: **NEW**: In the 12/2026 update of this tutorial, the [Karma](https://karma-runner.github.io/) test runner has been replaced with the UI5 Test Runner, which runs the test pages in parallel in separate browser instances. Code coverage for TypeScript code is now measured by the `ui5-tooling-transpile` middleware itself, so no separate preprocessor is needed anymore.
 
 ## Exercise 6.4 - Creating a QUnit test for the WindDirection control (Optional)
 
@@ -205,9 +198,9 @@ QUnit.test("Properties", function (assert) {
 });
 ```
 
-This QUnit test above creates a new instance of the `WindDirection` field and validates whether the direction is set properly.
+This QUnit test above creates a new instance of the `WindDirection` control and validates whether the direction is set properly.
 
-4. Right after the import of the `WindDirection` field, before the `QUnit.module`, add the following code which creates a `UIArea` into which an instance of the `WindDirection` control can be rendered into:
+4. Right after the import of the `WindDirection` control, before the `QUnit.module`, add the following code which creates a `UIArea` into which an instance of the `WindDirection` control can be rendered into:
 
 ```ts
 // prepare DOM (create a location to place the custom control into)
@@ -250,7 +243,7 @@ import "./control/WindDirection.qunit";
 
 > :warning: **Remark:** Use relative paths here. As explained above, the `unit/...` paths are only known to TypeScript - if you used them here, the tests could not be loaded in the browser and the unit tests would silently not be executed.
 
-Now you can validate whether the test execution works properly by starting the development server and the general test html page with the following command: `npm start -- -o test/testsuite.qunit.html`. By clicking on the field `unit/unitTests` you will reach the generic test page for unit tests, which should now show three tests. 
+Now you can validate whether the test execution works properly by opening the general test page [http://localhost:8080/test/testsuite.qunit.html](http://localhost:8080/test/testsuite.qunit.html) in your browser while the development server is running (if it is not running, start it together with the test page: `npm start -- -o test/testsuite.qunit.html`). By clicking on the field `unit/unitTests` you will reach the generic test page for unit tests, which should now show three tests. 
 
 > :tada: **NEW**: New QUnit or OPA tests need to be imported in the respective testsuite (`unit/unitTests.qunit.ts` or `integration/opaTests.qunit.ts`) to include them into the execution.
 
@@ -275,4 +268,4 @@ For sure there is more to learn about TypeScript and more that happened in the p
 
 But you should now have a solid foundation of knowledge to continue the journey on your own.
 
-The result can also be downloaded as described in the exercises section of the tutorial's [README](../../README.md#exercises).
+The result can also be downloaded as described in the exercises section of the tutorial's [README](../../README.md#exercises---get-started).

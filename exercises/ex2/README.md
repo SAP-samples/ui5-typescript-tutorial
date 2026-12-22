@@ -15,10 +15,6 @@ After completing this section, you will have a basic understanding of how UI5 ap
 	import models from "./model/models";
 	import Device from "sap/ui/Device";
 
-
-	/**
-	 * @namespace com.myorg.myapp
-	 */
 	export default class Component extends UIComponent {
 	...
 	```
@@ -27,13 +23,16 @@ After completing this section, you will have a basic understanding of how UI5 ap
 
 	But this syntax is still important to understand for writing UI5 apps in TypeScript: Because TypeScript code anyway needs to be transpiled before being executed (browsers cannot execute TypeScript, only JavaScript!), UI5 decided to add another conversion step during transpilation. This step converts this modern syntax to traditional UI5 dependency loading (with `sap.ui.require(...)` or `sap.ui.define(...)`) and class definition (with `UIComponent.extend(...)`).
 
-	The `@namespace` JSDoc comment above the class definition is required for enabling this conversion to construct the full name of the class in UI5 terms.
+	For defining the class in UI5, this conversion also needs the full name of the class in UI5 terms (here: `com.myorg.myapp.Component`). It is derived automatically from the application namespace (the app ID in `manifest.json`) and the location of the file within the `webapp` folder. E.g. the controller in `webapp/controller/Main.controller.ts` becomes `com.myorg.myapp.controller.Main`.
+
+	> :tada: **NEW**: Previously, the class name had to be given explicitly in a `@namespace` JSDoc comment above each class definition (like `/** @namespace com.myorg.myapp */`). This is no longer needed, as the transpilation tooling now derives it automatically. This requires `ui5-tooling-transpile` version 3.14.0 or newer, which the generated project already uses. You may still see such comments in older projects or samples - they continue to work, and in projects with older tooling versions you still need them.
 
 	How member methods and properties like the metadata are written inside the class body is also standard JavaScript class syntax.
 
 2. Actual TypeScript syntax only has extremely little footprint in this file - everything else is pure JavaScript:
    1.  The "string" type for the private member variable `private contentDensityClass : string;`
    2.  The return types of the two member methods, e.g. "string" for the `public getContentDensityClass() : string {...` method
+   3.  The access modifiers `public` and `private` in front of the member variable and the methods, which define whether a member may be used from outside of the class. They are only checked by TypeScript and are removed during the transpilation, so at runtime the members are accessible as usual in JavaScript.
 
 3.  The first benefits of TypeScript can be seen when you hover the mouse pointer above class names like `UIComponent` or called methods like `super.init()`: the editor displays the respective API documentation in-place.
 
@@ -51,22 +50,22 @@ After completing this step, a model for storing weather data will be created. Th
 
 1.	In the file `webapp/controller/Main.controller.ts`, delete the `public sayHello() ...` method and at its previous location instead create the `onInit` method to execute code when the controller is instantiated. 
 
-	> :information_source: The unit test in `webapp/test/unit/controller/Main.qunit.ts` checks for the `sayHello` method, so after removing it, the editor shows a TypeScript error in that test file and the tests fail. Just ignore this for now - you will adapt the tests in [Exercise 6](../ex6/README.md).
+	> :information_source: The unit test in `webapp/test/unit/controller/Main.qunit.ts` checks for the `sayHello` method, so after removing it, the editor shows a TypeScript error in that test file and the tests fail. The integration test (OPA) in `webapp/test/integration` will fail as well after the next steps, as it presses the "Say Hello" button, which you will remove from the view. Just ignore this for now - you will adapt the tests in [Exercise 6](../ex6/README.md).
 
 	In the end, the method should look like this:
 	```ts
-		onInit(): void {
+		onInit(): void | undefined {
 			const model = new JSONModel();
 			this.setModel(model);
 		}
 	```
 	But to experience how code assist works and makes development more efficient, we recommend that you just start typing "ini" manually and keep an eye on the suggestions provided by your editor!
 
-	<img src="images/create_onInit.png" width="1312">
+	<img src="images/create_onInit.png" width="634">
 
-	The editor knows that all Controllers have an `onInit` method and not only suggests to add it, but also shows the according documentation right away. You will not accidentally name the method `init()` anymore and you don't need to type all the braces - just accept the suggestion and you get the method body for free:
-	```js
-		onInit(): void {
+	The editor knows that all Controllers have an `onInit` method and not only suggests to add it, but also shows its signature right away. Once the method is inserted, you can hover over its name to see the full documentation. You will not accidentally name the method `init()` anymore and you don't need to type all the braces - just accept the suggestion and you get the method body for free:
+	```ts
+		onInit(): void | undefined {
 			
 		}
 	```
@@ -77,7 +76,7 @@ After completing this step, a model for storing weather data will be created. Th
 
 	If you just type `JSONModel` without selecting anything from the list, the import may not be created. Instead, an error will notify you that the class is not known.
 
-	<img src="images/jsonmodel_error.png" width="1138">
+	<img src="images/jsonmodel_error.png" width="663">
 
 	You could then manually type the import, but at least in Visual Studio Code the error popup does also offer a "Quick Fix..." option, which upon selection suggests adding the missing import.
 	
@@ -89,7 +88,7 @@ After completing this step, a model for storing weather data will be created. Th
 
 	As mentioned, in the end, the method should look like this:
 	```ts
-		onInit(): void {
+		onInit(): void | undefined {
 			const model = new JSONModel();
 			this.setModel(model);
 		}
@@ -156,15 +155,15 @@ After completing this step, a model for storing weather data will be created. Th
 	There are other ways to deal with it in this case, e.g. assigning the model to a typed member variable of the controller instead of fetching it with the `getModel()` method, but sometimes type casts are needed and we are here to learn about TypeScript, aren't we?
 
 ## Exercise 2.4 Fix Linting Errors and Define a Custom Type
-1. When you run `npm run lint`, you will see errors and a warning reported:
+1. When you run `npm run lint`, you will see four errors reported:
 	```
-	1:8  warning  'MessageBox' is defined but never used
+	1:8   error  'MessageBox' is defined but never used
 								@typescript-eslint/no-unused-vars
-	12:3  error    Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator
+	9:3   error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator
 								@typescript-eslint/no-floating-promises
-	17:9  error    Unsafe assignment of an `any` value
+	14:9  error  Unsafe assignment of an `any` value
 								@typescript-eslint/no-unsafe-assignment
-	18:42 error    Unsafe argument of type `any` assigned to a parameter of type `object`
+	15:42 error  Unsafe argument of type `any` assigned to a parameter of type `object`
 								@typescript-eslint/no-unsafe-argument
 	```											  
 
@@ -195,7 +194,7 @@ After completing this step, a model for storing weather data will be created. Th
 		const jsonData = await response.json() as WeatherInfo;
 	```
 
-	Trying `npm run lint` again shows: the errors and warning are gone.
+	Trying `npm run lint` again shows: the errors are gone.
 
 	In the end, the Main controller should look like this:
 
@@ -211,11 +210,8 @@ After completing this step, a model for storing weather data will be created. Th
 		}
 	}
 
-	/**
-	 * @namespace com.myorg.myapp.controller
-	 */
 	export default class Main extends BaseController {
-		onInit(): void {
+		onInit(): void | undefined {
 			const model = new JSONModel();
 			this.setModel(model);
 			void this.loadWeatherData();
@@ -233,7 +229,7 @@ After completing this step, a model for storing weather data will be created. Th
 
 After completing the following steps, the main view will display the current weather for Walldorf.
 
-1. Open the file `webapp/view/Main.view.xml` and replace the `<MessagePage>...</MessagePage>` block with the following content:
+1. Open the file `webapp/view/Main.view.xml` and replace the existing `<Page>...</Page>` block (which contains an `IllustratedMessage` and the "Say Hello" button) with the following content:
 	```xml
 		<Page id="page" title="Current Weather">
 			<content>
@@ -301,9 +297,9 @@ After completing the following steps, the main view will display the current wea
 	```yaml
 	- name: sap.ui.layout
 	```
-	> :warning: **Remark:** the same can be achieved using the UI5 tooling by executing `npx ui5 add sap.ui.layout`
+	> :warning: **Remark:** the same can be achieved using the UI5 tooling by executing `npx ui5 add sap.ui.layout`. This command only changes `ui5.yaml`, though - for the other configuration files described below, edit them manually (or, for `ui5-coverage.yaml`, run `npx ui5 add --config ui5-coverage.yaml sap.ui.layout`).
 
-	Do the same in the file `ui5-dist.yaml` and make sure for both that the indentation is correct.
+	Do the same in the files `ui5-dist.yaml` (used for running the built app) and `ui5-coverage.yaml` (used for running the tests) and make sure for all of them that the indentation is correct.
 
 
 4.  This new dependency also needs to be added to the application manifest. In the file `webapp/manifest.json`, find the `sap.ui5` > `dependencies` > `libs` section and append the following entry to the list.
@@ -329,7 +325,7 @@ Along the way, you have learned a LOT about TypeScript in UI5 apps:
 * where to typically spot the little actual TypeScript syntax among all the JavaScript
 * how it helps with automatic code completion, adding imports and "Quick Fixes", which both reduce the amount of required typing
 * how it types variables via type inference even when you do not provide type information
-* that you have to provide the namespace via JSDoc for classes you define
+* how the UI5 class names are derived from the application namespace and the file locations
 * how linting makes you aware of possible issues beyond the regular type checking
 * how you can use and define your own custom types.
 

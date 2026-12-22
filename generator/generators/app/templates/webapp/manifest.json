@@ -1,5 +1,5 @@
 {
-	"_version": "1.12.0",
+	"_version": "<%= gte1_136_0 ? '2.0.0' : '1.21.0' %>",
 
 	"sap.app": {
 		"id": "<%= appId %>",
@@ -8,7 +8,11 @@
 		"title": "{{appTitle}}",
 		"description": "{{appDescription}}",
 		"applicationVersion": {
-			"version": "1.0.0"
+			"version": "${version}"
+		},
+		"sourceTemplate": {
+			"id": "generator-ui5-ts-app",
+			"version": "1.1.0"
 		}
 	},
 
@@ -24,9 +28,9 @@
 
 	"sap.ui5": {
 		"rootView": {
-			"viewName": "<%= appId %>.view.App",
-			"type": "XML",
-			"async": true,
+			"viewName": "<%= viewType === 'TSX' ? 'module:' + appURI + '/view/App' : appId + '.view.App' %>",<% if (viewType !== "TSX") { %>
+			"type": "XML",<% } else { %>
+			"displayBlock": true,<% } %>
 			"id": "app"
 		},
 
@@ -34,7 +38,8 @@
 			"minUI5Version": "<%= frameworkVersion %>",
 			"libs": {
 				"sap.ui.core": {},
-				"sap.m": {}
+				"sap.m": {}<% if (viewType === "TSX") { %>,
+				"ui5.community.jsx.runtime": {}<% } %>
 			}
 		},
 
@@ -49,7 +54,10 @@
 			"i18n": {
 				"type": "sap.ui.model.resource.ResourceModel",
 				"settings": {
-					"bundleName": "<%= appId %>.i18n.i18n"
+					"bundleName": "<%= appId %>.i18n.i18n",
+					"supportedLocales": ["en", "de"],
+					"fallbackLocale": "en",
+					"async": true
 				}
 			}
 		},
@@ -57,11 +65,12 @@
 		"routing": {
 			"config": {
 				"routerClass": "sap.m.routing.Router",
+				"type": "View",<% if (viewType === "TSX") { if (!gte1_136_0) { %>
+				"async": true,<% } } else { %>
 				"viewType": "XML",
-				"viewPath": "<%= appId %>.view",
+				"path": "<%= appId %>.view",<% } %>
 				"controlId": "app",
-				"controlAggregation": "pages",
-				"async": true
+				"controlAggregation": "pages"
 			},
 			"routes": [
 				{
@@ -72,8 +81,8 @@
 			],
 			"targets": {
 				"main": {
-					"viewId": "main",
-					"viewName": "Main"
+					"id": "main",
+					"name": "<%= viewType === 'TSX' ? 'module:' + appURI + '/view/Main' : 'Main' %>"
 				}
 			}
 		}
