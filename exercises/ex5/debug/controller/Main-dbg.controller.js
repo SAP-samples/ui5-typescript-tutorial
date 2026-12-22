@@ -1,13 +1,10 @@
-sap.ui.define(["./BaseController", "sap/ui/model/json/JSONModel", "com/myorg/myapp/thirdparty/nominatim-client", "sap/m/MessageBox"], function (__BaseController, JSONModel, Nominatim, MessageBox) {
+sap.ui.define(["sap/m/MessageBox", "com/myorg/myapp/thirdparty/nominatim-client", "./BaseController", "sap/ui/model/json/JSONModel"], function (MessageBox, Nominatim, __BaseController, JSONModel) {
   "use strict";
 
   function _interopRequireDefault(obj) {
     return obj && obj.__esModule && typeof obj.default !== "undefined" ? obj.default : obj;
   }
   const BaseController = _interopRequireDefault(__BaseController);
-  /**
-   * @namespace com.myorg.myapp.controller
-   */
   const Main = BaseController.extend("com.myorg.myapp.controller.Main", {
     onInit: function _onInit() {
       const model = new JSONModel();

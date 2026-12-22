@@ -8,18 +8,23 @@
 		formatter: 'com/myorg/myapp/model/formatter'
 	}">
 
-	<MessagePage
+	<Page
 		title="{i18n>appTitle}"
-		text="{i18n>appTitle}"
-		icon="sap-icon://accept"
-		id="page"
-		description="{i18n>appDescription}">
-		<buttons>
-			<Button
-				id="helloButton"
-				text="{formatter: 'formatter.formatValue', path: 'i18n>btnText'}"
-				press="sayHello" />
-		</buttons>
-	</MessagePage>
+		id="page">
+		<content>
+			<IllustratedMessage
+				title="{i18n>appTitle}"
+				illustrationType="sapIllus-SuccessHighFive"
+				enableVerticalResponsiveness="true"
+				description="{i18n>appDescription}">
+				<additionalContent>
+					<Button
+						id="helloButton"
+						text="{formatter: 'formatter.formatValue', path: 'i18n>btnText'}"
+						press=".sayHello" />
+				</additionalContent>
+			</IllustratedMessage>
+		</content>
+	</Page>
 
 </mvc:View>

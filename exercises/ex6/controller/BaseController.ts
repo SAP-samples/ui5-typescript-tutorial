@@ -7,9 +7,6 @@ import ResourceBundle from "sap/base/i18n/ResourceBundle";
 import Router from "sap/ui/core/routing/Router";
 import History from "sap/ui/core/routing/History";
 
-/**
- * @namespace com.myorg.myapp.controller
- */
 export default abstract class BaseController extends Controller {
 	/**
 	 * Convenience method for accessing the component of the controller's view.
@@ -29,11 +26,11 @@ export default abstract class BaseController extends Controller {
 
 	/**
 	 * Convenience method for getting the i18n resource bundle of the component.
-	 * @returns The i18n resource bundle of the component
+	 * @returns {Promise<sap.base.i18n.ResourceBundle>} The i18n resource bundle of the component
 	 */
-	public getResourceBundle(): ResourceBundle | Promise<ResourceBundle> {
+	public getResourceBundle(): Promise<ResourceBundle> {
 		const oModel = this.getOwnerComponent().getModel("i18n") as ResourceModel;
-		return oModel.getResourceBundle();
+		return oModel.getResourceBundle() as Promise<ResourceBundle>;
 	}
 
 	/**

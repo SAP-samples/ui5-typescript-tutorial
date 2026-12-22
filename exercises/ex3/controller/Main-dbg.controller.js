@@ -5,9 +5,6 @@ sap.ui.define(["./BaseController", "sap/ui/model/json/JSONModel"], function (__B
     return obj && obj.__esModule && typeof obj.default !== "undefined" ? obj.default : obj;
   }
   const BaseController = _interopRequireDefault(__BaseController);
-  /**
-   * @namespace com.myorg.myapp.controller
-   */
   const Main = BaseController.extend("com.myorg.myapp.controller.Main", {
     onInit: function _onInit() {
       const model = new JSONModel();

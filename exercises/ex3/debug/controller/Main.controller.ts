@@ -1,6 +1,6 @@
-import { InputBase$ChangeEvent } from "sap/m/InputBase";
 import BaseController from "./BaseController";
 import JSONModel from "sap/ui/model/json/JSONModel";
+import { InputBase$ChangeEvent } from "sap/m/InputBase";
 
 type WeatherInfo = {
 	current_weather: {
@@ -10,11 +10,8 @@ type WeatherInfo = {
 	}
 }
 
-/**
- * @namespace com.myorg.myapp.controller
- */
 export default class Main extends BaseController {
-	onInit(): void {
+	onInit(): void | undefined {
 		const model = new JSONModel();
 		this.setModel(model);
 		void this.loadWeatherData();
