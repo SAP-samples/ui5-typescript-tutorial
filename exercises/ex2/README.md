@@ -32,6 +32,7 @@ After completing this section, you will have a basic understanding of how UI5 ap
 2. Actual TypeScript syntax only has extremely little footprint in this file - everything else is pure JavaScript:
    1.  The "string" type for the private member variable `private contentDensityClass : string;`
    2.  The return types of the two member methods, e.g. "string" for the `public getContentDensityClass() : string {...` method
+   3.  The access modifiers `public` and `private` in front of the member variable and the methods, which define whether a member may be used from outside of the class. They are only checked by TypeScript and are removed during the transpilation, so at runtime the members are accessible as usual in JavaScript.
 
 3.  The first benefits of TypeScript can be seen when you hover the mouse pointer above class names like `UIComponent` or called methods like `super.init()`: the editor displays the respective API documentation in-place.
 

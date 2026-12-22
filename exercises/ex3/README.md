@@ -84,6 +84,8 @@ After completing this section, the view will have an input field for entering th
 
 	> :tada: **NEW**: The possibility to use `.isA(...)` as type guard has been added in March 2023 in version 1.112.
 
+	If you have tried this code, comment it out (or remove it) again before continuing, and also remove the `Input` import if you have added it - like in the [sample sources](com.myorg.myapp/webapp/controller/Main.controller.ts). The rest of the tutorial uses the declarative event handler from the view, and the unused `location` variable in this example would otherwise make `npm run lint` (and thus `npm test`) fail until the end of the tutorial.
+
 
 The app now displays the additional input field and form field, but does not do anything visible yet when a location is entered.
 

@@ -82,7 +82,7 @@ The generator writes the exact UI5 version into the CDN URL in `webapp/index-cdn
 
 > :tada: **NEW**: The template now also contains the setup for unit tests (QUnit) and integration tests (OPA) (since June 2023).
 
-> :tada: **NEW**: It is not visible here, as we are using the `@types/openui5` type definitions, but when choosing SAPUI5 as framework, you will see that those type definitions have been renamed from `@sapui5/ts-types-esm` to `@sapui5/types` with version 1.113 (April 2023). Same for `@openui5/ts-types-esm` -> `@openui5/types`.
+> :tada: **NEW**: It is not visible here, as we are using the `@openui5/types` type definitions, but when choosing SAPUI5 as framework, you will see that those type definitions have been renamed from `@sapui5/ts-types-esm` to `@sapui5/types` with version 1.113 (April 2023). Same for `@openui5/ts-types-esm` -> `@openui5/types`.
 
 > :tada: **NEW**: In [`Component.ts`](./com.myorg.myapp/webapp/Component.ts) you can see that using the `sap.ui.Device` object now works as one would expect, by importing it with `import Device from "sap/ui/Device";` and accessing the members on the imported object like `Device.support.touch`. This is implemented since version 1.115.0 (June 2023).
 
