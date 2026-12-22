@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import helpers from "yeoman-test";
 import yaml from "js-yaml";
-import AppGenerator from "../generators/app/index.js";
+import AppGenerator, { highestCommonVersion } from "../generators/app/index.js";
 
 const namespace = "com.example.app";
 const appURI = "com/example/app";
@@ -279,4 +279,13 @@ test("failing initial git commit does not fail the generator", async () => {
 test("missing git does not fail the generator", async () => {
 	const { notices } = await generate({ initrepo: true }, {}, ["git", "init"]);
 	assert.ok(notices.some((notice) => String(notice).includes("git repository could not be initialized")));
+});
+
+test("proposed framework version must be available for the type definitions and the runtime", () => {
+	// e.g. type definitions published for a patch which is not (yet) available as runtime
+	assert.equal(highestCommonVersion(["1.153.0", "1.154.0", "1.154.1"], ["1.153.0", "1.154.0"]), "1.154.0");
+	// the highest version, not the last one in the list (npm lists versions by publishing time)
+	assert.equal(highestCommonVersion(["1.154.0", "1.148.11", "1.155.0-SNAPSHOT"], ["1.148.11", "1.154.0", "1.155.0-SNAPSHOT"]), "1.154.0");
+	assert.equal(highestCommonVersion(["1.154.1"], ["1.154.0"]), undefined);
+	assert.equal(highestCommonVersion(), undefined);
 });

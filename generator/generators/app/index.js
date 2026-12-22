@@ -19,6 +19,17 @@ const webappTestDir_lt1_124 = path.normalize("webapp/test-lt1_124/");
 // used when no author is given and none can be derived from the git configuration
 const defaultAuthor = "UI5 Developer";
 
+/**
+ * Determines the highest (non-prerelease) version which is contained in all given lists of versions.
+ * @param {...string[]} versionLists lists of versions, e.g. of different npm packages
+ * @returns {string|undefined} the highest common version or undefined if there is none
+ */
+export function highestCommonVersion(...versionLists) {
+	const [first = [], ...others] = versionLists;
+	const common = first.filter((v) => semver.valid(v) && !semver.prerelease(v) && others.every((list) => list.includes(v)));
+	return semver.rsort(common)[0];
+}
+
 export default class extends Generator {
 	static displayName = "Create a new UI5 application with TypeScript";
 	static nestedGenerators = ["wdi5"]; // add wdi5 support
@@ -87,6 +98,12 @@ export default class extends Generator {
 		const fwkCDNDomain = {
 			OpenUI5: "sdk.openui5.org",
 			SAPUI5: "ui5.sap.com"
+		};
+
+		// npm package which is available for each version of the framework runtime resolved by the UI5 CLI
+		const fwkRuntimePackage = {
+			OpenUI5: "@openui5/sap.ui.core",
+			SAPUI5: "@sapui5/distribution-metadata"
 		};
 
 		const getTypePackageFor = function (framework, version = "99.99.99") {
@@ -180,17 +197,21 @@ export default class extends Generator {
 				name: "frameworkVersion",
 				message: "Which framework version do you want to use?",
 				default: async (answers) => {
-					const npmPackage = getTypePackageFor(answers.framework || this.options.framework);
+					const framework = answers.framework || this.options.framework;
+					// the version must be available for both, the type definitions and the framework runtime
+					// (used by the UI5 CLI); e.g. type definitions may be published for a patch before the runtime
+					const npmPackages = [getTypePackageFor(framework), fwkRuntimePackage[framework]];
 					try {
-						return (
-							await packageJson(npmPackage, {
-								version: "*" // use highest version, not latest!
-							})
-						).version;
+						const versionLists = await Promise.all(npmPackages.map(async (npmPackage) => Object.keys((await packageJson(npmPackage, { allVersions: true })).versions)));
+						const version = highestCommonVersion(...versionLists); // use highest version, not latest!
+						if (version) {
+							return version;
+						}
+						this.log(chalk.red(`No version found which is available for ${npmPackages.join(" and ")}! Fallback to min version...`));
 					} catch (ex) {
-						this.log(chalk.red(`Failed to lookup latest version for ${npmPackage}! Fallback to min version...`));
-						return minFwkVersion[answers.framework || this.options.framework];
+						this.log(chalk.red(`Failed to lookup latest version for ${npmPackages.join(" and ")}! Fallback to min version...`));
 					}
+					return minFwkVersion[framework];
 				},
 				validate: (v) => {
 					return (
