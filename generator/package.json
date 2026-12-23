@@ -35,32 +35,37 @@
 	},
 	"homepage": "https://github.com/ui5-community/generator-ui5-ts-app#readme",
 	"dependencies": {
-		"chalk": "^5.6.2",
-		"glob": "^13.0.6",
+		"chalk": "^6.0.1",
+		"glob": "^15.0.5",
 		"package-json": "^10.0.1",
-		"semver": "^7.8.5",
+		"semver": "^7.8.6",
 		"upath": "^3.0.8",
-		"yeoman-generator": "^5.9.0",
-		"yosay": "^2.0.2"
+		"yeoman-generator": "^10.6.0",
+		"yosay": "^3.0.0"
 	},
 	"devDependencies": {
 		"@eslint/js": "10.0.1",
 		"@prettier/plugin-xml": "^3.4.2",
-		"eslint": "^10.13.0",
-		"eslint-plugin-jsdoc": "^65.4.2",
-		"globals": "^17.13.0",
+		"@yeoman/adapter": "^6.0.1",
+		"@yeoman/types": "^1.15.0",
+		"eslint": "^10.17.0",
+		"eslint-plugin-jsdoc": "^65.8.4",
+		"globals": "^17.15.0",
 		"husky": "^9.1.7",
-		"lint-staged": "^17.6.0",
-		"prettier": "^3.9.10",
-		"prettier-plugin-properties": "^0.3.1",
+		"js-yaml": "^5.6.0",
+		"lint-staged": "^17.7.0",
+		"mem-fs": "^6.1.1",
+		"prettier": "^3.10.3",
+		"prettier-plugin-properties": "^0.4.0",
 		"pretty-quick": "^4.2.2",
-		"yeoman-assert": "^3.1.1",
-		"yeoman-test": "^7.4.0"
+		"yeoman-environment": "^8.12.0",
+		"yeoman-test": "^11.8.4"
 	},
 	"engines": {
 		"node": ">=22.22.1"
 	},
 	"overrides": {
-		"minimist": ">=1.2.6"
+		"minimist": ">=1.2.6",
+		"tar": "^8.1.9"
 	}
 }

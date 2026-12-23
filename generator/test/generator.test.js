@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import helpers from "yeoman-test";
-import yaml from "js-yaml";
+import { load as loadYaml } from "js-yaml";
 import AppGenerator, { highestCommonVersion } from "../generators/app/index.js";
 
 const namespace = "com.example.app";
@@ -26,7 +26,7 @@ async function generate(options = {}, answers = {}, failingCommand, gitUserName)
 		.withAnswers(answers)
 		.onGenerator((generator) => {
 			if (gitUserName !== undefined) {
-				generator.user.git.name = () => gitUserName || undefined; // simulate the git configuration
+				generator.git.name = async () => gitUserName || undefined; // simulate the git configuration
 			}
 			const prompt = generator.prompt.bind(generator);
 			generator.prompt = (questions) => {
@@ -38,7 +38,7 @@ async function generate(options = {}, answers = {}, failingCommand, gitUserName)
 				notices.push(...args);
 				return log(...args);
 			};
-			generator.spawnCommandSync = (command, args) => {
+			generator.spawnSync = (command, args) => {
 				commands.push([command, args]);
 				if (failingCommand && command === failingCommand[0] && args[0] === failingCommand[1]) {
 					throw new Error(`Command failed with exit code 128: ${command} ${args.join(" ")}`);
@@ -74,12 +74,12 @@ function assertXmlProject({ result, read, json }) {
 	assert.equal(manifest["sap.ui5"].routing.config.path, namespace + ".view");
 	assert.equal(manifest["sap.ui5"].routing.targets.main.name, "Main");
 	assert.deepEqual(manifest["sap.ui5"].dependencies.libs, { "sap.ui.core": {}, "sap.m": {} });
-	const config = yaml.load(read("ui5.yaml"));
+	const config = loadYaml(read("ui5.yaml"));
 	assert.equal(config.customConfiguration, undefined);
 	assert.equal(config.builder.settings, undefined);
 	assert.equal(config.builder.customTasks[0].configuration, undefined);
 	assert.equal(config.server.customMiddleware[0].configuration, undefined);
-	assert.deepEqual(yaml.load(read("ui5-coverage.yaml")).server.customMiddleware[0].configuration, { coverage: true });
+	assert.deepEqual(loadYaml(read("ui5-coverage.yaml")).server.customMiddleware[0].configuration, { coverage: true });
 	for (const file of ["README.md", "webapp/index-cdn.html", "tsconfig.json", "ui5.yaml", "ui5-coverage.yaml"]) {
 		assert.doesNotMatch(read(file), /jsx|TSX|tsx|cfgTranspile/);
 	}
@@ -109,7 +109,7 @@ function assertTsxProject({ result, read, json, notices }, types = "@openui5/typ
 	assert.deepEqual(tsconfig.compilerOptions.types, [types, "@types/qunit", "@ui5-community/jsx-runtime"]);
 	assert.deepEqual(tsconfig.include, ["./webapp/**/*"]);
 	assert.deepEqual(tsconfig.compilerOptions.paths[appURI + "/*"], ["./webapp/*"]);
-	const config = yaml.load(read("ui5.yaml"));
+	const config = loadYaml(read("ui5.yaml"));
 	const transpile = config.customConfiguration["config-ui5-tooling-transpile"];
 	assert.deepEqual(transpile, { transformJSX: { runtime: "automatic", importSource: "ui5/community/jsx/runtime" } });
 	assert.equal(config.builder.customTasks[0].configuration, transpile);
@@ -119,7 +119,7 @@ function assertTsxProject({ result, read, json, notices }, types = "@openui5/typ
 	assert.equal(config.builder.customTasks[0].afterTask, "replaceVersion");
 	assert.equal(config.server.customMiddleware[0].afterMiddleware, "compression");
 	assert.equal(config.server.customMiddleware[1].name, "ui5-middleware-livereload");
-	const coverage = yaml.load(read("ui5-coverage.yaml"));
+	const coverage = loadYaml(read("ui5-coverage.yaml"));
 	assert.deepEqual(coverage.server.customMiddleware[0].configuration, { transformJSX: transpile.transformJSX, coverage: true });
 	const manifestJson = json("webapp/manifest.json");
 	const manifest = manifestJson["sap.ui5"];

@@ -28,7 +28,7 @@ The developed app simply displays the current weather for the location entered b
 
 ### Technical Requirements
 
-* A current version of [Node.js](https://nodejs.org/) (at least 22.22, preferably an LTS version like 24.x or 26.x)
+* A current version of [Node.js](https://nodejs.org/): 22.22.2 or newer within 22.x, 24.15.0 or newer within 24.x, or 26.0.0 or newer (preferably an LTS version like 24.x or 26.x)
 * A code editor supporting TypeScript development (preferably the free [Microsoft Visual Studio Code](https://code.visualstudio.com/), as it was used to create the tutorial)
 
 ### Required Knowledge

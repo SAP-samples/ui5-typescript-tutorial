@@ -1,6 +1,6 @@
 # Exercise 0 - Get Prepared
 
-To get started, you need to ensure that you have a recent [Node.js](https://nodejs.org/en/download) version (at least 22.22, recommended: an LTS version like 24.x or 26.x) installed on your machine.
+To get started, you need to ensure that you have a recent [Node.js](https://nodejs.org/en/download) version installed on your machine: 22.22.2 or newer within 22.x, 24.15.0 or newer within 24.x, or 26.0.0 or newer (recommended: an LTS version like 24.x or 26.x). Other versions, such as 23.x and 25.x, are not supported by the current Yeoman and Easy UI5 versions. You can check your version with `node --version`.
 
 ## Install Yeoman And Easy UI5
 
