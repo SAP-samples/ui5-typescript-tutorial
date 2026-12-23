@@ -36,7 +36,7 @@ export default class extends Generator {
 
 	constructor(args, opts) {
 		super(args, opts, {
-			// disable the Yeoman 5 package-manager logic (auto install)!
+			// disable the package-manager logic of the Yeoman environment (auto install), npm install is run in the install() task!
 			customInstallTask: "disabled"
 		});
 
@@ -239,7 +239,7 @@ export default class extends Generator {
 				type: "input",
 				name: "author",
 				message: "Who is the author of the application?",
-				default: this.user.git.name() || defaultAuthor
+				default: async () => (await this.git.name()) || defaultAuthor
 			});
 		}
 
@@ -350,7 +350,7 @@ export default class extends Generator {
 
 	install() {
 		this.config.set("setupCompleted", true);
-		this.spawnCommandSync("npm", ["install"], {
+		this.spawnSync("npm", ["install"], {
 			cwd: this.destinationPath()
 		});
 	}
@@ -360,10 +360,10 @@ export default class extends Generator {
 			// a failing git command (e.g. git not installed or no git user identity configured)
 			// must not fail the generator: the project itself has already been created successfully
 			try {
-				this.spawnCommandSync("git", ["init", "--quiet"], {
+				this.spawnSync("git", ["init", "--quiet"], {
 					cwd: this.destinationPath()
 				});
-				this.spawnCommandSync("git", ["add", "."], {
+				this.spawnSync("git", ["add", "."], {
 					cwd: this.destinationPath()
 				});
 			} catch (e) {
@@ -371,7 +371,7 @@ export default class extends Generator {
 				return;
 			}
 			try {
-				this.spawnCommandSync("git", ["commit", "--quiet", "--allow-empty", "-m", "Initial commit"], {
+				this.spawnSync("git", ["commit", "--quiet", "--allow-empty", "-m", "Initial commit"], {
 					cwd: this.destinationPath()
 				});
 			} catch (e) {
